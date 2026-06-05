@@ -242,8 +242,8 @@ export default function ResultsPage() {
           transition={{ delay: 0.4 }}
           className="mt-8 text-center text-xs text-muted-foreground"
         >
-          Estimates are directional, calibrated to 2026 city cost models. Not financial advice — but a
-          much better starting point than a gut feeling.
+          These are estimates based on 2026 prices for each city, not financial advice. They're meant
+          to give you a realistic starting point, not an exact figure.
         </motion.div>
       </main>
       <Footer />

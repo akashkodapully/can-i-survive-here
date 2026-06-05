@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s · RelocateWise",
   },
   description:
-    "A brutally realistic life affordability simulator for 50+ global cities. Find out what your salary actually buys — in your own currency — from Bangalore and Mumbai to New York, London, Dubai, Tokyo and more.",
+    "A cost-of-living and salary tool for 56 cities worldwide. See what your pay is worth locally, from Bangalore and Mumbai to New York, London, Dubai and Tokyo.",
   keywords: [
     "cost of living calculator",
     "city comparison",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RelocateWise",
     description:
-      "Compare 50+ global cities. Simulate your future. Understand the real cost of your choices.",
+      "See what your salary is worth in 56 cities around the world, in the local currency.",
     url: SITE,
     siteName: "RelocateWise",
     type: "website",

@@ -39,7 +39,7 @@ export function Hero() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
           </span>
-          The life affordability simulator
+          Cost of living, 56 cities
         </span>
       </motion.div>
 
@@ -62,8 +62,8 @@ export function Hero() {
         animate="show"
         className="mx-auto mt-6 max-w-2xl text-balance text-lg text-muted-foreground"
       >
-        Compare 50+ global cities. Simulate your future. Understand the real cost of your choices —
-        from rent and groceries to that daily coffee, in your own currency.
+        See what your salary is worth in 56 cities around the world. Rent, food, transport and the
+        rest, all shown in the local currency, so you know what you&apos;re signing up for before you move.
       </motion.p>
 
       <motion.div

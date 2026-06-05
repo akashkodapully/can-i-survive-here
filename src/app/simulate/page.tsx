@@ -147,8 +147,8 @@ export default function SimulatePage() {
               </Card>
               <Card className="p-5">
                 <div className="text-xs leading-relaxed text-muted-foreground">
-                  💡 This updates as you go. The full breakdown — charts, insights and 10-year
-                  projection — appears at the end.
+                  This updates as you fill things in. You'll get the full breakdown, with charts and a
+                  10-year projection, at the end.
                 </div>
               </Card>
             </div>

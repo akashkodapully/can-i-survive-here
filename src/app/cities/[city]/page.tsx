@@ -171,9 +171,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         {/* CTA */}
         <Card className="mt-12 p-8 text-center">
           <TrendingUp className="mx-auto size-8 text-primary" />
-          <h2 className="mt-3 text-2xl font-bold tracking-tight">See your exact numbers for {city.name}</h2>
+          <h2 className="mt-3 text-2xl font-bold tracking-tight">See your own numbers for {city.name}</h2>
           <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-            These are samples. Plug in your real salary, locality and lifestyle for a personalised reality check.
+            These are just examples. Enter your salary, area and how you live to get figures that fit you.
           </p>
           <Link href="/simulate" className="mt-6 inline-block">
             <Button size="lg" variant="gradient">

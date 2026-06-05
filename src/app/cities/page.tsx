@@ -20,10 +20,10 @@ export default function CitiesPage() {
       <Navbar />
       <main className="mx-auto max-w-6xl px-6 pb-16 pt-10">
         <div className="max-w-2xl">
-          <h1 className="text-4xl font-bold tracking-tight">Cost of living, city by city</h1>
+          <h1 className="text-4xl font-bold tracking-tight">Cost of living by city</h1>
           <p className="mt-3 text-muted-foreground">
-            Every city is modelled with its own cost index, localities and rent baselines. Pick one
-            to see what your salary really buys there.
+            Each city has its own areas, rents and typical salaries. Pick one to see what different
+            pay levels can cover there.
           </p>
         </div>
 

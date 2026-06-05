@@ -1,50 +1,43 @@
-# RelocateWise 🧭
+# RelocateWise
 
-> A brutally realistic lifestyle & financial simulator for Indian cities.
-> It doesn't just give you numbers — it tells you the story behind them.
+A cost-of-living and salary tool for people thinking about moving. You tell it
+your pay, the city, where you'd live and how you spend. It estimates where your
+money would go each month, how much you'd have left, and what that means for
+goals like an emergency fund or a house.
 
-Tell it your salary, city, housing and how you like to live. It answers the only
-question that actually matters when you take a job in a new city:
+It covers 56 cities in 24 countries, and shows everything in the local currency.
 
-> **"What will my life actually look like here?"**
+## What it does
 
-10 cities · 60+ localities · a real cost-model engine · 100+ rule-based insights ·
-200+ Reality Check verdicts · 10-year wealth projections · offer & city comparison ·
-shareable score cards.
+- **A monthly breakdown.** Rent, food, transport, lifestyle, family support and
+  debt, based on each city's own prices.
+- **A score out of 100.** A single number that weighs how much you can save, your
+  rent, any debt, how comfortable you'd be, and whether you could handle a
+  surprise bill.
+- **A short written read.** A plain-English summary of how your setup looks.
+- **A 10-year projection.** A rough estimate of how your savings and net worth
+  could grow, allowing for pay rises and inflation.
+- **Comparisons.** Put two job offers side by side, or check the same salary
+  across several cities.
+- **Goal timelines.** Pick what you're saving for and see when it becomes
+  affordable.
+- **City pages.** A short cost-of-living guide for each city, generated at build
+  time.
 
----
+## Tech stack
 
-## ✨ Highlights
+- Next.js 15 (App Router) and React 19, with TypeScript in strict mode
+- TailwindCSS 3 for styling
+- Framer Motion for animation
+- Recharts for the charts
+- Zustand (with persistence) for the wizard state
+- Zod for validating input
+- Supabase (optional) for saving and sharing results
+- html-to-image for exporting the share card
 
-| Feature | What it does |
-| --- | --- |
-| **Lifestyle Score (0–100)** | Weighs savings power, housing, debt, comfort & resilience into one number, banded Financial Emergency → Thriving. |
-| **Reality Check** | One brutally honest verdict ("Ambitious setup. The numbers disagree."). Generative — 200+ possible messages. |
-| **Insights engine** | 40+ parameterised rules → "Rent is 50% of your income…", "One surprise could wipe out a month of savings." |
-| **10-year projection** | Net worth, investments and emergency-fund timeline with raises + inflation. |
-| **Compare offers** | ₹50k Bangalore vs ₹42k Hyderabad → side-by-side + a weighted recommendation. |
-| **Compare cities** | Same salary across up to 6 cities → who saves most, who lives best. |
-| **Share card** | A beautiful, downloadable PNG score card built for posting. |
-| **SEO city pages** | Statically generated cost-of-living guide per city. |
+## Getting started
 
----
-
-## 🧱 Tech stack
-
-- **Next.js 15** (App Router) + **React 19** + strict **TypeScript**
-- **TailwindCSS 3** design system (premium dark mode, glassmorphism, gradients)
-- **Framer Motion** for animation
-- **Recharts** for data viz
-- **Zustand** (+ persist) for wizard state
-- **Zod** for input validation
-- **Supabase** (optional) for saved simulations & shareable permalinks
-- **html-to-image** for share-card export
-
----
-
-## 🚀 Getting started
-
-> Requires **Node 18.18+** (built & verified on Node 24).
+Needs Node 18.18 or newer (built and tested on Node 24).
 
 ```bash
 npm install
@@ -54,93 +47,71 @@ npm run dev          # http://localhost:3000
 Other scripts:
 
 ```bash
-npm run build        # production build (also runs typecheck + SSG)
+npm run build        # production build (runs the type check and generates pages)
 npm run start        # serve the production build
 npm run typecheck    # tsc --noEmit
-npm run engine:check # run the engine against benchmark scenarios
+npm run engine:check # run the engine against a few benchmark scenarios
 ```
 
 ### Supabase (optional)
 
-The simulator is **100% client-side** — it works with zero backend. To enable
-saving simulations and share permalinks, copy `.env.example` → `.env.local`,
-add your Supabase URL + anon key, and run `supabase/schema.sql` in your project.
+The tool runs entirely in the browser and works with no backend. If you want to
+save results and share links, copy `.env.example` to `.env.local`, add your
+Supabase URL and anon key, and run `supabase/schema.sql` in your project.
 
----
-
-## 🗂️ Architecture
+## How it's organised
 
 ```
 src/
-├── app/                      # App Router pages
-│   ├── page.tsx              # Landing (hero + live engine teaser)
-│   ├── simulate/             # 7-step onboarding wizard
-│   ├── results/              # Full results dashboard
-│   ├── compare/              # Offer & city comparison
-│   └── cities/               # SEO guides (index + [city] SSG)
-│
-├── components/
-│   ├── ui/                   # Design-system primitives (Button, Card, Gauge…)
-│   ├── site/                 # Navbar, Footer
-│   ├── landing/              # Hero, LiveTeaser
-│   ├── wizard/               # Step components + option grids
-│   ├── results/              # Metric cards, burdens, insights, share card
-│   └── charts/               # Recharts wrappers (pie, area, compare bars)
-│
-└── lib/
-    ├── types.ts              # Zod schema + domain types (single source of truth)
-    ├── store.ts              # Zustand wizard store
-    ├── utils.ts              # INR formatting, helpers
-    ├── data/                 # City datasets + cost coefficients + option metadata
-    │   ├── cities.ts         # 10 cities, 60+ localities, cost indexes
-    │   ├── costs.ts          # All cost coefficients the engine consumes
-    │   └── options.ts        # UI labels/descriptions for every choice
-    ├── engine/               # The brain (pure, testable, framework-free)
-    │   ├── expenses.ts       # Per-category monthly expense model
-    │   ├── lifestyleScore.ts # 0–100 score with insolvency guardrail
-    │   ├── realityCheck.ts   # Generative verdict engine (200+ messages)
-    │   ├── insights.ts       # 40+ parameterised insight rules
-    │   ├── projections.ts    # 10-year wealth simulation
-    │   ├── goals.ts          # Goal affordability timelines
-    │   ├── compare.ts        # Weighted A/B recommendation
-    │   └── simulate.ts       # Orchestrator → SimulationResult
-    └── supabase/             # Optional client
+  app/                  App Router pages
+    page.tsx            Landing page
+    simulate/           The step-by-step wizard
+    results/            Results dashboard
+    compare/            Offer and city comparison
+    explore/            Searchable list of cities
+    cities/             City guides (index and per-city)
+  components/
+    ui/                 Buttons, cards, the score gauge, the city monogram, etc.
+    site/               Navbar, footer, logo
+    landing/            Hero and the live teaser
+    wizard/             The wizard steps
+    results/            Metric cards, expense bars, insights, share card
+    charts/             Recharts wrappers
+  lib/
+    types.ts            Zod schema and the shared types
+    currency.ts         Currencies and conversion
+    store.ts            Wizard state
+    data/               Cities, cost coefficients and option labels
+    engine/             The calculation code (no React, no side effects)
+    supabase/           Optional client
 ```
 
-### The engine
+The calculation code lives in `src/lib/engine`. It has no React and no side
+effects, so it runs the same way on the server (for the city pages), in the
+browser, and in `npm run engine:check`.
 
-Everything intelligent lives in `src/lib/engine` and is **pure** — no React, no
-side effects — so it runs identically on the server (SSG city pages), in the
-browser (live preview), and in tests (`npm run engine:check`).
+Everything is calculated in a base unit (the rupee) so the figures stay
+consistent across cities, then converted to each city's currency only when shown
+on screen. Each city has its own cost indexes for rent, food, transport and the
+rest, normalised so that Bangalore sits at 100.
 
-The cost model is calibrated to a **city cost-index of 100 ≈ Bangalore, 2026**.
-Each city scales rent (by its 1BHK base × locality multiplier × sharing) and
-all other costs (by its cost index). The result object carries expense lines,
-burden percentages, the score, the reality check, insights, projections and goal
-timelines — the UI is a pure rendering of that object.
+## Benchmarks
 
----
+`npm run engine:check` runs a few set scenarios. A sample of the output:
 
-## 🔬 Calibration benchmarks
+| Scenario | Score |
+| --- | --- |
+| Mumbai, ₹25k, solo 1BHK, eating out daily, cabs | 14 (Financial Emergency) |
+| Bangalore, ₹40k, shared flat, careful spending | 80 (Comfortable) |
+| San Francisco, $8k, 1BHK | 83 (Thriving) |
 
-`npm run engine:check` runs canonical scenarios. Representative output:
+The figures are estimates, not financial advice.
 
-| Scenario | Score | Verdict |
-| --- | --- | --- |
-| ₹25k · Mumbai · solo 1BHK · daily Swiggy · cab | **14** Financial Emergency | "Red alert: your outgoings ate your income." |
-| ₹40k · Bangalore · shared flat · frugal | **81** Thriving | 25.6% savings rate |
-| ₹100k · Hyderabad · shared flat | **96** Thriving | ₹1.7Cr projected net worth in 10y |
+## Notes for extending it
 
-> Estimates are directional and **not financial advice** — but a far better
-> starting point than a gut feeling.
-
----
-
-## 📈 Scaling notes
-
-- City data is plain TypeScript today; the `city_stats` table + Supabase RPC
-  let you tune cost indexes without a redeploy.
-- The engine is decoupled from the UI, so it can move behind an API or into an
-  edge function unchanged.
-- `simulations` table denormalises headline metrics for fast share-card OG
-  images and aggregate "what does India earn vs spend" analytics.
+- City data is plain TypeScript. The `city_stats` table and a Supabase function
+  let you adjust cost indexes without redeploying.
+- Because the engine is separate from the UI, it can move behind an API or into
+  an edge function without changes.
+- The `simulations` table stores the headline numbers so share images and any
+  aggregate stats can be generated quickly.

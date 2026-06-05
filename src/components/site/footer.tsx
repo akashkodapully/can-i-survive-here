@@ -13,7 +13,8 @@ export function Footer() {
               <Wordmark className="text-[15px]" />
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Know before you go. The real cost of life in 50+ cities worldwide — in your own currency.
+              A cost-of-living tool for anyone thinking about moving. 56 cities, each in its own
+              currency.
             </p>
           </div>
 
@@ -43,15 +44,15 @@ export function Footer() {
           <div>
             <h4 className="text-sm font-semibold">About</h4>
             <p className="mt-3 text-sm text-muted-foreground">
-              Estimates use 2026 cost models calibrated per city. They&apos;re directional, not
-              financial advice — your mileage (and rent) may vary.
+              The figures are estimates based on 2026 prices for each city. They give you a rough idea,
+              not financial advice, so treat them as a starting point.
             </p>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} RelocateWise — Built for people who do the math.</span>
-          <span>Move smarter, not broker 🌍</span>
+          <span>© {new Date().getFullYear()} RelocateWise</span>
+          <span>Plan the move before you make it.</span>
         </div>
       </div>
     </footer>
