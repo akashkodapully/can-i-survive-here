@@ -27,11 +27,12 @@ import { ProjectionSection } from "@/components/results/projection-section";
 import { GoalsSection } from "@/components/results/goals-section";
 import { ShareCard } from "@/components/results/share-card";
 import { ExpensePie } from "@/components/charts/expense-pie";
+import { CityMark } from "@/components/ui/city-mark";
 import { CATEGORY_META } from "@/components/charts/chart-theme";
 import { useSimStore } from "@/lib/store";
 import { simulate } from "@/lib/engine/simulate";
 import { getCity, getLocality } from "@/lib/data/cities";
-import { formatINR } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency";
 import type { ExpenseCategory } from "@/lib/types";
 
 export default function ResultsPage() {
@@ -68,11 +69,14 @@ export default function ResultsPage() {
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-sm text-muted-foreground">Your simulation</div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {city.emoji} {locality.name}, {city.name}
-            </h1>
+          <div className="flex items-center gap-3.5">
+            <CityMark id={city.id} name={city.name} size={48} className="rounded-2xl" />
+            <div>
+              <div className="text-sm text-muted-foreground">Your simulation</div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                {locality.name}, {city.name}
+              </h1>
+            </div>
           </div>
           <div className="flex gap-2">
             <Link href="/simulate">
@@ -120,12 +124,12 @@ export default function ResultsPage() {
 
         {/* Key metrics */}
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <MetricCard icon={Banknote} label="Monthly income" value={formatINR(result.grossMonthlyIncome, { compact: true })} index={0} />
-          <MetricCard icon={Receipt} label="Monthly expenses" value={formatINR(result.totalMonthlyExpenses, { compact: true })} index={1} />
+          <MetricCard icon={Banknote} label="Monthly income" value={formatMoney(result.grossMonthlyIncome, result.currency, { compact: true })} index={0} />
+          <MetricCard icon={Receipt} label="Monthly expenses" value={formatMoney(result.totalMonthlyExpenses, result.currency, { compact: true })} index={1} />
           <MetricCard
             icon={PiggyBank}
             label="You save"
-            value={formatINR(result.monthlySavings, { compact: true })}
+            value={formatMoney(result.monthlySavings, result.currency, { compact: true })}
             sub={`${Math.round(result.savingsRatePct)}% of income`}
             tone={savingsTone}
             index={2}
@@ -148,7 +152,7 @@ export default function ResultsPage() {
               <CardDescription>Monthly spend by category</CardDescription>
             </CardHeader>
             <CardContent>
-              <ExpensePie expenses={result.expenses} savings={result.monthlySavings} />
+              <ExpensePie expenses={result.expenses} savings={result.monthlySavings} currency={result.currency} />
               <div className="mt-6 space-y-1.5">
                 {result.expenses
                   .slice()
@@ -165,7 +169,7 @@ export default function ResultsPage() {
                           <span className="hidden truncate text-xs text-muted-foreground sm:inline">· {line.note}</span>
                         )}
                       </div>
-                      <span className="shrink-0 font-medium tabular">{formatINR(line.amount)}</span>
+                      <span className="shrink-0 font-medium tabular">{formatMoney(line.amount, result.currency)}</span>
                     </div>
                   ))}
               </div>
@@ -205,7 +209,7 @@ export default function ResultsPage() {
             <CardDescription>Projected net worth if you keep this trajectory</CardDescription>
           </CardHeader>
           <CardContent>
-            <ProjectionSection projections={result.projections} />
+            <ProjectionSection projections={result.projections} currency={result.currency} />
           </CardContent>
         </Card>
 
@@ -217,7 +221,7 @@ export default function ResultsPage() {
               <CardDescription>When each becomes realistically affordable</CardDescription>
             </CardHeader>
             <CardContent>
-              <GoalsSection goals={result.goals} />
+              <GoalsSection goals={result.goals} currency={result.currency} />
             </CardContent>
           </Card>
 

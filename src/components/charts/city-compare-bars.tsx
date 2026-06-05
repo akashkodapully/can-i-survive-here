@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_AXIS } from "./chart-theme";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 export interface CityCompareDatum {
   city: string;
@@ -19,7 +19,15 @@ export interface CityCompareDatum {
   color: string;
 }
 
-export function CityCompareBars({ data, kind }: { data: CityCompareDatum[]; kind: "money" | "score" }) {
+export function CityCompareBars({
+  data,
+  kind,
+  currency = "INR",
+}: {
+  data: CityCompareDatum[];
+  kind: "money" | "score";
+  currency?: CurrencyCode;
+}) {
   return (
     <ResponsiveContainer width="100%" height={Math.max(180, data.length * 52)}>
       <BarChart data={data} layout="vertical" margin={{ left: 8, right: 56, top: 4, bottom: 4 }}>
@@ -41,7 +49,7 @@ export function CityCompareBars({ data, kind }: { data: CityCompareDatum[]; kind
           <LabelList
             dataKey="value"
             position="right"
-            formatter={(v: number) => (kind === "money" ? formatINR(v, { compact: true }) : `${Math.round(v)}`)}
+            formatter={(v: number) => (kind === "money" ? formatMoney(v, currency, { compact: true }) : `${Math.round(v)}`)}
             fill="rgba(255,255,255,0.85)"
             fontSize={12}
             fontWeight={600}

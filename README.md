@@ -1,4 +1,4 @@
-# Can I Survive Here? 🧭
+# RelocateWise 🧭
 
 > A brutally realistic lifestyle & financial simulator for Indian cities.
 > It doesn't just give you numbers — it tells you the story behind them.

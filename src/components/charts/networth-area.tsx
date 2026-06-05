@@ -11,9 +11,9 @@ import {
 } from "recharts";
 import type { ProjectionPoint } from "@/lib/types";
 import { CHART_AXIS, CHART_GRID } from "./chart-theme";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
-export function NetWorthArea({ data }: { data: ProjectionPoint[] }) {
+export function NetWorthArea({ data, currency }: { data: ProjectionPoint[]; currency: CurrencyCode }) {
   return (
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
@@ -37,14 +37,14 @@ export function NetWorthArea({ data }: { data: ProjectionPoint[] }) {
           fontSize={12}
         />
         <YAxis
-          tickFormatter={(v) => formatINR(v, { compact: true })}
+          tickFormatter={(v) => formatMoney(v, currency, { compact: true })}
           stroke={CHART_AXIS}
           tickLine={false}
           axisLine={false}
           fontSize={12}
           width={64}
         />
-        <Tooltip content={<NetWorthTooltip />} />
+        <Tooltip content={<NetWorthTooltip currency={currency} />} />
         <Area
           type="monotone"
           dataKey="netWorth"
@@ -66,7 +66,7 @@ export function NetWorthArea({ data }: { data: ProjectionPoint[] }) {
   );
 }
 
-function NetWorthTooltip({ active, payload, label }: any) {
+function NetWorthTooltip({ active, payload, label, currency }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="glass-strong rounded-xl px-3 py-2 text-xs">
@@ -77,7 +77,7 @@ function NetWorthTooltip({ active, payload, label }: any) {
             <span className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
             {p.name}
           </span>
-          <span className="font-medium tabular">{formatINR(p.value, { compact: true })}</span>
+          <span className="font-medium tabular">{formatMoney(p.value, currency, { compact: true })}</span>
         </div>
       ))}
     </div>

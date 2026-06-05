@@ -1,5 +1,6 @@
 import type { SimulationResult } from "@/lib/types";
 import { getCity } from "@/lib/data/cities";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 export interface ComparisonVerdict {
   winner: "a" | "b" | "tie";
@@ -17,10 +18,12 @@ export function compareScenarios(
   b: SimulationResult,
   labelA = "Option A",
   labelB = "Option B",
+  displayCurrency: CurrencyCode = "INR",
 ): ComparisonVerdict {
   let scoreA = 0;
   let scoreB = 0;
   const reasons: string[] = [];
+  const fmt = (n: number) => formatMoney(n, displayCurrency, { compact: true });
 
   const savingsDelta = a.monthlySavings - b.monthlySavings;
   if (Math.abs(savingsDelta) > 1000) {
@@ -28,7 +31,7 @@ export function compareScenarios(
     if (savingsDelta > 0) scoreA += 3;
     else scoreB += 3;
     reasons.push(
-      `${winner} leaves about ₹${Math.abs(Math.round(savingsDelta)).toLocaleString("en-IN")} more in your pocket every month.`,
+      `${winner} leaves about ${fmt(Math.abs(savingsDelta))} more in your pocket every month.`,
     );
   }
 
@@ -62,9 +65,9 @@ export function compareScenarios(
     if (nwA > nwB) scoreA += 1;
     else scoreB += 1;
     reasons.push(
-      `Over 10 years, ${nwA > nwB ? labelA : labelB} projects to roughly ₹${(
-        Math.abs(nwA - nwB) / 100000
-      ).toFixed(1)}L more net worth.`,
+      `Over 10 years, ${nwA > nwB ? labelA : labelB} projects to roughly ${fmt(
+        Math.abs(nwA - nwB),
+      )} more net worth.`,
     );
   }
 

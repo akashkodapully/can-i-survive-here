@@ -14,6 +14,7 @@ import { Hero } from "@/components/landing/hero";
 import { LiveTeaser } from "@/components/landing/live-teaser";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CityMark } from "@/components/ui/city-mark";
 import { SCORE_BANDS } from "@/lib/engine/lifestyleScore";
 import { CITIES } from "@/lib/data/cities";
 
@@ -31,7 +32,7 @@ const FEATURES = [
   {
     icon: GitCompareArrows,
     title: "Compare offers & cities",
-    body: "₹50k in Bangalore or ₹42k in Hyderabad? Put two scenarios side by side and get a clear recommendation.",
+    body: "$90k in New York or £70k in London? Put two offers side by side — currencies and costs handled — and get a clear recommendation.",
   },
   {
     icon: LineChart,
@@ -48,6 +49,18 @@ const FEATURES = [
     title: "Goals that get real",
     body: "Bike, car, house, MBA, financial independence — find out when each becomes actually affordable.",
   },
+];
+
+const FEATURED_CITY_IDS = [
+  "bangalore",
+  "mumbai",
+  "new-york",
+  "seattle",
+  "london",
+  "dubai",
+  "singapore",
+  "tokyo",
+  "berlin",
 ];
 
 export default function HomePage() {
@@ -110,36 +123,38 @@ export default function HomePage() {
         <section className="mx-auto mt-28 max-w-6xl px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">10 cities, modelled</h2>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{CITIES.length}+ cities, modelled</h2>
               <p className="mt-3 max-w-lg text-muted-foreground">
-                Each with its own cost index, localities and quirks — from Mumbai&apos;s brutal rent
-                to Vadodara&apos;s easy pace.
+                From Mumbai&apos;s brutal rent to Zurich&apos;s sky-high salaries — each city carries
+                its own cost indexes and currency, all run through the same engine.
               </p>
             </div>
-            <Link href="/cities">
+            <Link href="/explore">
               <Button variant="outline">
-                All city guides <ArrowRight className="size-4" />
+                Explore all cities <ArrowRight className="size-4" />
               </Button>
             </Link>
           </div>
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CITIES.map((c) => (
-              <Link key={c.id} href={`/cities/${c.id}`}>
-                <Card className="group flex items-center gap-4 p-5 transition-colors hover:bg-white/[0.05]">
-                  <span className="text-3xl">{c.emoji}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold">{c.name}</span>
-                      <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                        Tier {c.tier}
-                      </span>
+            {FEATURED_CITY_IDS.map((id) => CITIES.find((c) => c.id === id)).map((c) =>
+              c ? (
+                <Link key={c.id} href={`/cities/${c.id}`}>
+                  <Card className="group flex items-center gap-4 p-5 transition-colors hover:bg-white/[0.05]">
+                    <CityMark id={c.id} name={c.name} size={44} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">{c.name}</span>
+                        <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                          {c.currency}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">{c.blurb}</p>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">{c.blurb}</p>
-                  </div>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
-                </Card>
-              </Link>
-            ))}
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                  </Card>
+                </Link>
+              ) : null,
+            )}
           </div>
         </section>
 

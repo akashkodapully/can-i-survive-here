@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
 import { CITIES } from "@/lib/data/cities";
+import { LogoMark, Wordmark } from "@/components/site/logo";
 
 export function Footer() {
   return (
@@ -8,14 +8,12 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 font-semibold">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-violet-500 text-background">
-                <Compass className="size-4" strokeWidth={2.5} />
-              </span>
-              Can I Survive Here?
+            <div className="flex items-center gap-2.5">
+              <LogoMark size={30} />
+              <Wordmark className="text-[15px]" />
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              The honest answer to the only question that matters when you take a job in a new city.
+              Know before you go. The real cost of life in 50+ cities worldwide — in your own currency.
             </p>
           </div>
 
@@ -52,8 +50,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} Can I Survive Here? — Built for people who do the math.</span>
-          <span>Made with intention in India 🇮🇳</span>
+          <span>© {new Date().getFullYear()} RelocateWise — Built for people who do the math.</span>
+          <span>Move smarter, not broker 🌍</span>
         </div>
       </div>
     </footer>

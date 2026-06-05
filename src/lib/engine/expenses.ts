@@ -1,4 +1,5 @@
 import { getCity, getLocality, type City, type Locality } from "@/lib/data/cities";
+import { localToInr } from "@/lib/currency";
 import {
   ALCOHOL_BASE,
   DELIVERY_BASE,
@@ -60,11 +61,18 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
     throw new Error(`Unknown city/locality: ${input.cityId}/${input.localityId}`);
   }
 
-  const cityScale = city.costIndex / 100;
+  // Per-category cost scaling (all indexes normalised to Bangalore = 100).
+  const groceryScale = city.groceryIndex / 100;
+  const restaurantScale = city.restaurantIndex / 100;
+  const entScale = city.entertainmentIndex / 100;
+  const utilScale = city.utilitiesIndex / 100;
+  const transportScale = city.transportIndex / 100;
   const lines: ExpenseLine[] = [];
 
   /* ------------------------------ Housing ------------------------------ */
-  const rent = Math.round(city.rent1bhkBase * locality.rentMultiplier * rentMultiplier(input));
+  // City rent is stored in local currency — convert to the INR base unit.
+  const rentLocal = city.rent1bhkBase * locality.rentMultiplier * rentMultiplier(input);
+  const rent = Math.round(localToInr(rentLocal, city.currency));
   const livingWithParents = input.housing === "with_parents";
   const isShared = input.housing === "shared_pg" || input.housing === "shared_flat";
 
@@ -77,7 +85,7 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
       note: `${locality.name} · ${input.housing.replace("_", " ")}`,
     });
   }
-  const upkeep = Math.round(HOUSING_UPKEEP[input.housing] * cityScale);
+  const upkeep = Math.round(HOUSING_UPKEEP[input.housing] * utilScale);
   if (upkeep > 0) {
     lines.push({ key: "upkeep", label: "Maintenance & society", amount: upkeep, category: "housing" });
   }
@@ -86,7 +94,7 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
   const profile = TRANSPORT_PROFILE[input.transport];
   const surge = profile.surgeSensitive ? city.commuteFactor : 1;
   const commuteCost = Math.round(
-    profile.baseMonthly * profile.distanceMult[input.distance] * surge,
+    profile.baseMonthly * profile.distanceMult[input.distance] * surge * transportScale,
   );
   const oneWay = profile.timeMinutes[input.distance];
   const roundTripMinutes = oneWay * 2;
@@ -104,7 +112,7 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
   /* -------------------------------- Food ------------------------------- */
   const foodIncluded = HOUSING_FOOD_INCLUDED[input.housing];
   const groceryRaw = GROCERY_BASE[input.cooking] * FOOD_PREFERENCE_MULT[input.foodPreference];
-  const grocery = Math.round(groceryRaw * cityScale * (foodIncluded ? 0.25 : 1));
+  const grocery = Math.round(groceryRaw * groceryScale * (foodIncluded ? 0.25 : 1));
   if (grocery > 0) {
     lines.push({
       key: "groceries",
@@ -116,30 +124,31 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
 
   const prefOutMult =
     input.foodPreference === "premium_foodie" ? 1.4 : input.foodPreference === "non_vegetarian" ? 1.1 : 1;
-  const eatingOut = Math.round(EATING_OUT_BASE[input.eatingOut] * cityScale * prefOutMult);
+  const eatingOut = Math.round(EATING_OUT_BASE[input.eatingOut] * restaurantScale * prefOutMult);
   if (eatingOut > 0) {
     lines.push({ key: "eating_out", label: "Eating out", amount: eatingOut, category: "food" });
   }
-  const delivery = Math.round(DELIVERY_BASE[input.delivery] * cityScale * prefOutMult);
+  const delivery = Math.round(DELIVERY_BASE[input.delivery] * restaurantScale * prefOutMult);
   if (delivery > 0) {
-    lines.push({ key: "delivery", label: "Swiggy / Zomato", amount: delivery, category: "food" });
+    lines.push({ key: "delivery", label: "Food delivery", amount: delivery, category: "food" });
   }
 
   /* ----------------------------- Lifestyle ----------------------------- */
-  const social = Math.round(SOCIAL_BASE[input.social] * cityScale);
+  const social = Math.round(SOCIAL_BASE[input.social] * entScale);
   if (social > 0) lines.push({ key: "social", label: "Social life", amount: social, category: "lifestyle" });
 
-  const shopping = Math.round(SHOPPING_BASE[input.shopping] * cityScale);
+  const shopping = Math.round(SHOPPING_BASE[input.shopping] * entScale);
   if (shopping > 0) lines.push({ key: "shopping", label: "Shopping", amount: shopping, category: "lifestyle" });
 
-  const fitness = Math.round(FITNESS_BASE[input.fitness] * cityScale);
+  const fitness = Math.round(FITNESS_BASE[input.fitness] * entScale);
   if (fitness > 0) lines.push({ key: "fitness", label: "Fitness", amount: fitness, category: "lifestyle" });
 
   const travel = Math.round(TRAVEL_ANNUAL_BASE[input.travel] / 12);
   if (travel > 0)
     lines.push({ key: "travel", label: "Travel & trips", amount: travel, category: "lifestyle", note: "amortised monthly" });
 
-  const streaming = (input.streaming ?? []).reduce((sum, s) => sum + STREAMING_PRICE[s], 0);
+  const streamingRaw = (input.streaming ?? []).reduce((sum, s) => sum + STREAMING_PRICE[s], 0);
+  const streaming = Math.round(streamingRaw * entScale);
   if (streaming > 0)
     lines.push({
       key: "streaming",
@@ -149,12 +158,12 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
       note: `${input.streaming.length} service${input.streaming.length > 1 ? "s" : ""}`,
     });
 
-  // Vices — alcohol scales with city (taxes), smoking is near-uniform nationally.
-  const alcohol = Math.round(ALCOHOL_BASE[input.alcohol ?? "none"] * cityScale);
+  // Vices — scale with local entertainment/price level (taxes vary widely).
+  const alcohol = Math.round(ALCOHOL_BASE[input.alcohol ?? "none"] * entScale);
   if (alcohol > 0)
     lines.push({ key: "alcohol", label: "Alcohol", amount: alcohol, category: "lifestyle" });
 
-  const smoking = Math.round(SMOKING_BASE[input.smoking ?? "none"] * (0.92 + cityScale * 0.08));
+  const smoking = Math.round(SMOKING_BASE[input.smoking ?? "none"] * (0.92 + entScale * 0.08));
   if (smoking > 0)
     lines.push({ key: "smoking", label: "Smoking", amount: smoking, category: "lifestyle" });
 
@@ -191,7 +200,7 @@ export function computeExpenses(input: SimulationInput): ExpenseBreakdown {
       ESSENTIALS_BASE.mobileInternet +
       ESSENTIALS_BASE.toiletriesMisc +
       ESSENTIALS_BASE.healthBuffer) *
-      cityScale *
+      utilScale *
       householdFactor,
   );
   lines.push({

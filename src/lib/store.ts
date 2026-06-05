@@ -41,8 +41,8 @@ export const DEFAULT_INPUT: SimulationInput = {
 };
 
 export const WIZARD_STEPS = [
+  { id: "location", title: "Location", subtitle: "City & currency first" },
   { id: "income", title: "Income", subtitle: "What's coming in" },
-  { id: "location", title: "Location", subtitle: "City & locality" },
   { id: "housing", title: "Housing", subtitle: "Where you'll live" },
   { id: "lifestyle", title: "Lifestyle", subtitle: "How you live" },
   { id: "family", title: "Family", subtitle: "Responsibilities" },

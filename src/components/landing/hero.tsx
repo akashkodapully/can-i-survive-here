@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { LogoMark } from "@/components/site/logo";
+import { CITIES, COUNTRIES } from "@/lib/data/cities";
+import { CURRENCY_CODES } from "@/lib/currency";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -17,12 +19,28 @@ const fadeUp = {
 
 export function Hero() {
   return (
-    <section className="relative mx-auto max-w-5xl px-6 pt-16 text-center sm:pt-24">
+    <section className="relative mx-auto max-w-5xl px-6 pt-14 text-center sm:pt-20">
+      {/* Clear brand lockup */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="mb-10 flex items-center justify-center gap-3"
+      >
+        <LogoMark size={42} />
+        <span className="text-3xl font-semibold tracking-tight sm:text-[2rem]">
+          Relocate<span className="text-gradient-brand">Wise</span>
+        </span>
+      </motion.div>
+
       <motion.div custom={0} variants={fadeUp} initial="hidden" animate="show" className="flex justify-center">
-        <Badge variant="primary" className="px-3 py-1">
-          <Sparkles className="size-3.5" />
-          Not another salary calculator
-        </Badge>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+          </span>
+          The life affordability simulator
+        </span>
       </motion.div>
 
       <motion.h1
@@ -32,9 +50,9 @@ export function Hero() {
         animate="show"
         className="mx-auto mt-6 max-w-4xl text-balance text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl"
       >
-        <span className="text-gradient">Can I actually</span>{" "}
-        <span className="text-gradient-brand">survive</span>{" "}
-        <span className="text-gradient">in this city?</span>
+        <span className="text-gradient">Can you actually</span>{" "}
+        <span className="text-gradient-brand">afford</span>{" "}
+        <span className="text-gradient">life in your dream city?</span>
       </motion.h1>
 
       <motion.p
@@ -44,8 +62,8 @@ export function Hero() {
         animate="show"
         className="mx-auto mt-6 max-w-2xl text-balance text-lg text-muted-foreground"
       >
-        Tell us your salary, city and how you like to live. We&apos;ll tell you the truth about what
-        your life will look like — savings, lifestyle, and whether one bad month could break you.
+        Compare 50+ global cities. Simulate your future. Understand the real cost of your choices —
+        from rent and groceries to that daily coffee, in your own currency.
       </motion.p>
 
       <motion.div
@@ -61,22 +79,41 @@ export function Hero() {
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </Button>
         </Link>
-        <Link href="/compare">
+        <Link href="/explore">
           <Button size="lg" variant="secondary">
-            Compare two job offers
+            Explore {CITIES.length} cities
           </Button>
         </Link>
       </motion.div>
 
-      <motion.p
+      {/* Editorial stat ticker */}
+      <motion.div
         custom={4}
         variants={fadeUp}
         initial="hidden"
         animate="show"
-        className="mt-5 text-xs text-muted-foreground"
+        className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground/70"
       >
-        Free · No sign-up · Takes ~2 minutes · 10 cities, 60+ localities
-      </motion.p>
+        <Stat n={CITIES.length} label="Cities" />
+        <Divider />
+        <Stat n={COUNTRIES.length} label="Countries" />
+        <Divider />
+        <Stat n={CURRENCY_CODES.length} label="Currencies" />
+        <Divider />
+        <span className="text-foreground/80">No sign-up</span>
+      </motion.div>
     </section>
   );
+}
+
+function Stat({ n, label }: { n: number; label: string }) {
+  return (
+    <span>
+      <span className="text-foreground/90">{n}</span> {label}
+    </span>
+  );
+}
+
+function Divider() {
+  return <span className="text-white/15">/</span>;
 }

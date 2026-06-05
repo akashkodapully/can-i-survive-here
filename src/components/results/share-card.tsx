@@ -7,7 +7,8 @@ import type { SimulationResult } from "@/lib/types";
 import { getCity, getLocality } from "@/lib/data/cities";
 import { bandFor } from "@/lib/engine/lifestyleScore";
 import { Button } from "@/components/ui/button";
-import { formatINR } from "@/lib/utils";
+import { CityMark } from "@/components/ui/city-mark";
+import { formatMoney } from "@/lib/currency";
 
 export function ShareCard({ result }: { result: SimulationResult }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -27,7 +28,7 @@ export function ShareCard({ result }: { result: SimulationResult }) {
         backgroundColor: "#070b14",
       });
       const link = document.createElement("a");
-      link.download = `survive-${result.input.cityId}-${result.lifestyle.score}.png`;
+      link.download = `relocatewise-${result.input.cityId}-${result.lifestyle.score}.png`;
       link.href = dataUrl;
       link.click();
     } catch (e) {
@@ -54,9 +55,9 @@ export function ShareCard({ result }: { result: SimulationResult }) {
             <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-violet-500 text-[#070b14]">
               <Compass className="size-4" strokeWidth={2.5} />
             </span>
-            Can I Survive Here?
+            RelocateWise
           </div>
-          <span className="text-2xl">{city?.emoji}</span>
+          {city && <CityMark id={city.id} name={city.name} size={34} />}
         </div>
 
         <div className="mt-8 flex items-end justify-between">
@@ -83,17 +84,17 @@ export function ShareCard({ result }: { result: SimulationResult }) {
         <div className="mt-5 flex items-center justify-between text-sm">
           <div>
             <div className="font-semibold text-white">
-              {formatINR(result.input.monthlyInHand, { compact: true })}/mo
+              {formatMoney(result.input.monthlyInHand, result.currency, { compact: true })}/mo
             </div>
             <div className="text-white/50">{locality?.name}, {city?.name}</div>
           </div>
           <div className="text-right">
             <div className="font-semibold text-white">{Math.round(result.savingsRatePct)}% saved</div>
-            <div className="text-white/50">{formatINR(result.monthlySavings, { compact: true })}/mo</div>
+            <div className="text-white/50">{formatMoney(result.monthlySavings, result.currency, { compact: true })}/mo</div>
           </div>
         </div>
 
-        <div className="mt-6 text-center text-xs text-white/40">canisurvivehere.app</div>
+        <div className="mt-6 text-center text-xs text-white/40">relocatewise.app</div>
       </div>
 
       <Button variant="secondary" onClick={download} disabled={busy} className="w-full">

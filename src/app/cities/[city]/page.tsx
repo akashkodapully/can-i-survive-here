@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { CITIES, getCity } from "@/lib/data/cities";
 import { simulate } from "@/lib/engine/simulate";
 import type { SimulationInput } from "@/lib/types";
-import { formatINR } from "@/lib/utils";
+import { formatLocal, formatMoney } from "@/lib/currency";
+import { CityMark } from "@/components/ui/city-mark";
 
 export function generateStaticParams() {
   return CITIES.map((c) => ({ city: c.id }));
@@ -73,7 +74,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   if (!city) notFound();
 
   const midLocality = city.localities[2] ?? city.localities[0]!;
-  const salaries = [30000, 50000, 80000, 120000];
+  // City-appropriate sample salaries, anchored to the local typical net pay.
+  const avg = city.avgNetSalaryMonthly;
+  const salaries = [0.6, 1, 1.5, 2.2].map((m) => Math.round((avg * m) / 1000) * 1000);
   const scenarios = salaries.map((s) => ({ salary: s, res: simulate(sampleInput(city.id, midLocality.id, s)) }));
 
   return (
@@ -81,14 +84,14 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       <Navbar />
       <main className="mx-auto max-w-5xl px-6 pb-16 pt-10">
         {/* Hero */}
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="text-6xl">{city.emoji}</span>
+        <div className="flex flex-wrap items-center gap-5">
+          <CityMark id={city.id} name={city.name} size={76} className="rounded-3xl" />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-4xl font-bold tracking-tight">{city.name}</h1>
               <Badge variant="default">Tier {city.tier}</Badge>
             </div>
-            <p className="mt-1 text-muted-foreground">{city.state}</p>
+            <p className="mt-1 text-muted-foreground">{city.region}, {city.country}</p>
           </div>
         </div>
         <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{city.blurb}</p>
@@ -114,7 +117,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {scenarios.map(({ salary, res }) => (
               <Card key={salary} className="p-5">
-                <div className="text-sm text-muted-foreground">{formatINR(salary, { compact: true })}/mo in-hand</div>
+                <div className="text-sm text-muted-foreground">{formatLocal(salary, city.currency, { compact: true })}/mo in-hand</div>
                 <div
                   className="mt-2 text-3xl font-bold tabular"
                   style={{ color: res.lifestyle.band.color }}
@@ -128,7 +131,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Saves</span>
                     <span className={res.monthlySavings < 0 ? "font-semibold text-red-400" : "font-semibold text-emerald-400"}>
-                      {formatINR(res.monthlySavings, { compact: true })}
+                      {formatMoney(res.monthlySavings, res.currency, { compact: true })}
                     </span>
                   </div>
                   <div className="mt-1 flex justify-between">
@@ -155,7 +158,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="font-semibold tabular">
-                      {formatINR(Math.round(city.rent1bhkBase * l.rentMultiplier), { compact: true })}
+                      {formatLocal(Math.round(city.rent1bhkBase * l.rentMultiplier), city.currency, { compact: true })}
                     </div>
                     <div className="text-xs text-muted-foreground">/ month</div>
                   </div>
@@ -185,8 +188,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <div className="mt-4 flex flex-wrap gap-2">
             {CITIES.filter((c) => c.id !== city.id).map((c) => (
               <Link key={c.id} href={`/cities/${c.id}`}>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-sm transition-colors hover:bg-white/[0.06]">
-                  {c.emoji} {c.name}
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] py-1.5 pl-1.5 pr-3.5 text-sm transition-colors hover:bg-white/[0.06]">
+                  <CityMark id={c.id} name={c.name} size={22} />
+                  {c.name}
                 </span>
               </Link>
             ))}

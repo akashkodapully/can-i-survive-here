@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import type { GoalProgress } from "@/lib/types";
 import { GOAL_OPTIONS } from "@/lib/data/options";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 const GOAL_EMOJI = Object.fromEntries(GOAL_OPTIONS.map((g) => [g.id, g.emoji]));
 
@@ -17,7 +17,7 @@ function timeline(g: GoalProgress): string {
   return `~${years} years`;
 }
 
-export function GoalsSection({ goals }: { goals: GoalProgress[] }) {
+export function GoalsSection({ goals, currency }: { goals: GoalProgress[]; currency: CurrencyCode }) {
   if (goals.length === 0) {
     return <p className="text-sm text-muted-foreground">No goals selected. Add some to see timelines.</p>;
   }
@@ -35,7 +35,7 @@ export function GoalsSection({ goals }: { goals: GoalProgress[] }) {
           <span className="text-2xl">{GOAL_EMOJI[g.goal] ?? "🎯"}</span>
           <div className="min-w-0 flex-1">
             <div className="font-medium leading-tight">{g.label}</div>
-            <div className="text-xs text-muted-foreground">Target {formatINR(g.targetAmount, { compact: true })}</div>
+            <div className="text-xs text-muted-foreground">Target {formatMoney(g.targetAmount, currency, { compact: true })}</div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 text-sm">
             {g.feasible ? (

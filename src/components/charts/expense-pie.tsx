@@ -3,14 +3,15 @@
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import type { ExpenseCategory, ExpenseLine } from "@/lib/types";
 import { CATEGORY_META } from "./chart-theme";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 interface ExpensePieProps {
   expenses: ExpenseLine[];
   savings: number;
+  currency: CurrencyCode;
 }
 
-export function ExpensePie({ expenses, savings }: ExpensePieProps) {
+export function ExpensePie({ expenses, savings, currency }: ExpensePieProps) {
   const byCat = expenses.reduce<Record<string, number>>((acc, l) => {
     acc[l.category] = (acc[l.category] ?? 0) + l.amount;
     return acc;
@@ -48,7 +49,7 @@ export function ExpensePie({ expenses, savings }: ExpensePieProps) {
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-xs text-muted-foreground">Monthly</span>
-          <span className="text-lg font-bold tabular">{formatINR(total, { compact: true })}</span>
+          <span className="text-lg font-bold tabular">{formatMoney(total, currency, { compact: true })}</span>
         </div>
       </div>
 

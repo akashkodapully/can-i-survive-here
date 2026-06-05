@@ -11,7 +11,8 @@ import { useSimStore, WIZARD_STEPS } from "@/lib/store";
 import { STEP_COMPONENTS } from "@/components/wizard/steps";
 import { simulate } from "@/lib/engine/simulate";
 import { getCity } from "@/lib/data/cities";
-import { formatINR, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency";
 
 export default function SimulatePage() {
   const router = useRouter();
@@ -123,12 +124,12 @@ export default function SimulatePage() {
                 </div>
                 {preview && (
                   <div className="mt-4 space-y-3">
-                    <PreviewRow label="Income (monthly)" value={formatINR(preview.grossMonthlyIncome, { compact: true })} />
-                    <PreviewRow label="Expenses" value={formatINR(preview.totalMonthlyExpenses, { compact: true })} />
+                    <PreviewRow label="Income (monthly)" value={formatMoney(preview.grossMonthlyIncome, preview.currency, { compact: true })} />
+                    <PreviewRow label="Expenses" value={formatMoney(preview.totalMonthlyExpenses, preview.currency, { compact: true })} />
                     <div className="my-2 h-px bg-white/10" />
                     <PreviewRow
                       label="You'd save"
-                      value={formatINR(preview.monthlySavings, { compact: true })}
+                      value={formatMoney(preview.monthlySavings, preview.currency, { compact: true })}
                       tone={preview.monthlySavings < 0 ? "danger" : "good"}
                       big
                     />

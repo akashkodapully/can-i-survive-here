@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { LogoMark, Wordmark } from "@/components/site/logo";
 
 const LINKS = [
   { href: "/simulate", label: "Simulator" },
+  { href: "/explore", label: "Explore" },
   { href: "/compare", label: "Compare" },
   { href: "/cities", label: "Cities" },
 ];
@@ -21,12 +23,9 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full">
       <div className="mx-auto max-w-6xl px-4 py-3">
         <nav className="glass-strong flex items-center justify-between rounded-2xl px-4 py-2.5">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-violet-500 text-background">
-              <Compass className="size-4" strokeWidth={2.5} />
-            </span>
-            <span className="hidden sm:inline">Can I Survive Here?</span>
-            <span className="sm:hidden">CISH</span>
+          <Link href="/" className="flex items-center gap-2.5">
+            <LogoMark size={32} />
+            <Wordmark className="text-[15px]" />
           </Link>
 
           <div className="hidden items-center gap-1 md:flex">

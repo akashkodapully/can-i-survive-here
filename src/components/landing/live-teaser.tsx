@@ -8,7 +8,7 @@ import type { SimulationInput } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { ScoreGauge } from "@/components/ui/score-gauge";
 import { Badge } from "@/components/ui/badge";
-import { formatINR } from "@/lib/utils";
+import { formatMoney } from "@/lib/currency";
 
 interface Preset {
   name: string;
@@ -48,15 +48,14 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    name: "₹1L · Hyderabad · shared flat",
-    blurb: "Strong income, low costs",
+    name: "$7k · New York · studio",
+    blurb: "Big tech salary, brutal rent",
     patch: {
-      monthlyInHand: 100000,
-      cityId: "hyderabad",
-      localityId: "gachibowli",
-      housing: "shared_flat",
-      flatmates: 1,
-      transport: "bike",
+      monthlyInHand: 7000,
+      cityId: "new-york",
+      localityId: "inner",
+      housing: "studio",
+      transport: "metro",
       distance: "5to10",
       delivery: "frequently",
       eatingOut: "multiple_weekly",
@@ -113,7 +112,7 @@ export function LiveTeaser() {
               <p className="mt-2 text-muted-foreground">{result.realityCheck.subtext}</p>
 
               <div className="mt-6 grid grid-cols-3 gap-4">
-                <Stat label="Monthly savings" value={formatINR(result.monthlySavings, { compact: true })} tone={result.monthlySavings < 0 ? "danger" : "good"} />
+                <Stat label="Monthly savings" value={formatMoney(result.monthlySavings, result.currency, { compact: true })} tone={result.monthlySavings < 0 ? "danger" : "good"} />
                 <Stat label="Savings rate" value={`${Math.round(result.savingsRatePct)}%`} />
                 <Stat label="Rent burden" value={`${Math.round(result.burdens.housingPct)}%`} />
               </div>

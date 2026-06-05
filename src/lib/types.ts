@@ -225,6 +225,8 @@ export interface GoalProgress {
 
 export interface SimulationResult {
   input: SimulationInput;
+  /** Display currency for every monetary value in this result (engine base = INR). */
+  currency: import("@/lib/currency").CurrencyCode;
   grossMonthlyIncome: number;
   totalMonthlyExpenses: number;
   monthlySavings: number;

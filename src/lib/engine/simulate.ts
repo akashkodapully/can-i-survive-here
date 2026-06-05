@@ -1,4 +1,6 @@
 import type { SimulationInput, SimulationResult } from "@/lib/types";
+import { getCity } from "@/lib/data/cities";
+import { localToInr } from "@/lib/currency";
 import { computeExpenses, grossMonthlyIncome, sumByCategory } from "./expenses";
 import { computeLifestyleScore } from "./lifestyleScore";
 import { computeRealityCheck } from "./realityCheck";
@@ -8,10 +10,33 @@ import { computeGoalProgress } from "./goals";
 
 const EMERGENCY_FUND_MONTHS = 6;
 
-export function simulate(input: SimulationInput): SimulationResult {
+export function simulate(rawInput: SimulationInput): SimulationResult {
+  const city = getCity(rawInput.cityId);
+  if (!city) throw new Error(`Unknown city: ${rawInput.cityId}`);
+  const currency = city.currency;
+
+  // The engine works entirely in the INR base unit. User-entered amounts are in
+  // the city's local currency, so convert them up-front; results convert back
+  // to local at the display edge via formatMoney().
+  const toInr = (v: number) => localToInr(v, currency);
+  const input: SimulationInput = {
+    ...rawInput,
+    monthlyInHand: toInr(rawInput.monthlyInHand),
+    bonusAnnual: toInr(rawInput.bonusAnnual),
+    commissionsMonthly: toInr(rawInput.commissionsMonthly),
+    freelanceMonthly: toInr(rawInput.freelanceMonthly),
+    supportParents: toInr(rawInput.supportParents),
+    sendMoneyHome: toInr(rawInput.sendMoneyHome),
+    siblingFees: toInr(rawInput.siblingFees),
+    educationLoanEmi: toInr(rawInput.educationLoanEmi),
+    personalLoanEmi: toInr(rawInput.personalLoanEmi),
+    creditCardOutstanding: toInr(rawInput.creditCardOutstanding),
+    otherEmis: toInr(rawInput.otherEmis),
+  };
+
   const gross = grossMonthlyIncome(input);
   const breakdown = computeExpenses(input);
-  const { lines, total: totalExpenses, city, locality } = breakdown;
+  const { lines, total: totalExpenses, locality } = breakdown;
 
   const monthlySavings = gross - totalExpenses;
   const savingsRatePct = gross > 0 ? (monthlySavings / gross) * 100 : 0;
@@ -58,6 +83,7 @@ export function simulate(input: SimulationInput): SimulationResult {
     input,
     city,
     locality,
+    currency,
     gross,
     totalExpenses,
     monthlySavings,
@@ -84,6 +110,7 @@ export function simulate(input: SimulationInput): SimulationResult {
 
   return {
     input,
+    currency,
     grossMonthlyIncome: gross,
     totalMonthlyExpenses: totalExpenses,
     monthlySavings,

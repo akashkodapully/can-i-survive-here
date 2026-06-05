@@ -1,12 +1,13 @@
 import type { City, Locality } from "@/lib/data/cities";
 import { ALCOHOL_BASE, HOUSING_RENT_MULTIPLIER, SMOKING_BASE } from "@/lib/data/costs";
 import type { Insight, SimulationInput } from "@/lib/types";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 export interface InsightContext {
   input: SimulationInput;
   city: City;
   locality: Locality;
+  currency: CurrencyCode;
   gross: number;
   totalExpenses: number;
   monthlySavings: number;
@@ -27,7 +28,10 @@ export interface InsightContext {
 
 type Rule = (c: InsightContext) => Insight | null;
 
-const f = (n: number) => formatINR(n, { compact: true });
+// Display currency for the current run — set synchronously in generateInsights
+// so the rule library can stay terse (`f(amount)`).
+let CURRENT_CURRENCY: CurrencyCode = "INR";
+const f = (n: number) => formatMoney(n, CURRENT_CURRENCY, { compact: true });
 
 /* ------------------------------------------------------------------ */
 /*  Rule library — each returns an Insight when its condition fires.   */
@@ -290,9 +294,9 @@ const RULES: Rule[] = [
       title: "Smoking & drinking are costing you more than you think",
       body: `These habits run about ${f(vices)} a month — roughly ${f(
         vices * 12,
-      )} a year. Invested instead at ~11%, that's over ${f(
-        vices * 12 * 8,
-      )} in a decade, before counting the health bill.`,
+      )} a year. Invested instead at ~11%, that same money compounds to about ${f(
+        vices * 2830,
+      )} over 30 years — before you even count the health bill.`,
     };
   },
   (c) =>
@@ -541,6 +545,7 @@ const RULES: Rule[] = [
 ];
 
 export function generateInsights(c: InsightContext): Insight[] {
+  CURRENT_CURRENCY = c.currency;
   const all = RULES.map((r) => r(c)).filter((x): x is Insight => x !== null);
 
   const severityRank: Record<Insight["severity"], number> = {

@@ -3,9 +3,15 @@
 import type { ProjectionPoint } from "@/lib/types";
 import { PROJECTION_MILESTONE_YEARS } from "@/lib/engine/projections";
 import { NetWorthArea } from "@/components/charts/networth-area";
-import { formatINR } from "@/lib/utils";
+import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
-export function ProjectionSection({ projections }: { projections: ProjectionPoint[] }) {
+export function ProjectionSection({
+  projections,
+  currency,
+}: {
+  projections: ProjectionPoint[];
+  currency: CurrencyCode;
+}) {
   const byYear = (y: number) => projections.find((p) => p.year === y);
 
   return (
@@ -20,7 +26,7 @@ export function ProjectionSection({ projections }: { projections: ProjectionPoin
                 In {y} year{y > 1 ? "s" : ""}
               </div>
               <div className="mt-1.5 text-xl font-bold tabular">
-                {formatINR(p.netWorth, { compact: true })}
+                {formatMoney(p.netWorth, currency, { compact: true })}
               </div>
               <div className="mt-0.5 text-xs text-muted-foreground">net worth</div>
               <div className="mt-3 flex items-center justify-between text-xs">
@@ -33,7 +39,7 @@ export function ProjectionSection({ projections }: { projections: ProjectionPoin
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 pt-5">
-        <NetWorthArea data={projections} />
+        <NetWorthArea data={projections} currency={currency} />
       </div>
       <p className="text-xs text-muted-foreground">
         Assumes your stated raise, ~6% expense inflation, ~11% long-run returns on investments and

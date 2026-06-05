@@ -1,8 +1,10 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { Minus, Plus, Search } from "lucide-react";
 import { useSimStore } from "@/lib/store";
 import { CITIES, getCity } from "@/lib/data/cities";
+import { currencyMeta, formatLocal } from "@/lib/currency";
 import {
   ALCOHOL_OPTIONS,
   COOKING_OPTIONS,
@@ -25,29 +27,31 @@ import { CurrencyInput } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Select, Field } from "@/components/ui/select";
 import { OptionGrid, MultiOptionGrid, SubHeading } from "./option-grid";
-import { formatINR } from "@/lib/utils";
+import { CityMark } from "@/components/ui/city-mark";
 
 /* ------------------------------ Step 1: Income --------------------------- */
 export function StepIncome() {
   const { input, setField } = useSimStore();
+  const city = getCity(input.cityId);
+  const sym = currencyMeta(city?.currency ?? "INR").symbol;
   return (
     <div className="space-y-6">
-      <Field label="Monthly in-hand salary" hint="Take-home, after deductions" htmlFor="inhand">
-        <CurrencyInput id="inhand" value={input.monthlyInHand} onChange={(v) => setField("monthlyInHand", v)} placeholder="60,000" max={10000000} />
+      <Field label="Monthly in-hand salary" hint={`Take-home in ${city?.currency ?? "INR"}`} htmlFor="inhand">
+        <CurrencyInput id="inhand" prefix={sym} value={input.monthlyInHand} onChange={(v) => setField("monthlyInHand", v)} max={10000000} />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Annual CTC" hint="Optional">
-          <CurrencyInput value={input.ctcAnnual ?? 0} onChange={(v) => setField("ctcAnnual", v || undefined)} placeholder="12,00,000" />
+        <Field label="Annual CTC / gross" hint="Optional">
+          <CurrencyInput prefix={sym} value={input.ctcAnnual ?? 0} onChange={(v) => setField("ctcAnnual", v || undefined)} />
         </Field>
         <Field label="Annual bonus" hint="Optional">
-          <CurrencyInput value={input.bonusAnnual} onChange={(v) => setField("bonusAnnual", v)} placeholder="1,00,000" />
+          <CurrencyInput prefix={sym} value={input.bonusAnnual} onChange={(v) => setField("bonusAnnual", v)} />
         </Field>
         <Field label="Monthly commissions" hint="Optional">
-          <CurrencyInput value={input.commissionsMonthly} onChange={(v) => setField("commissionsMonthly", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.commissionsMonthly} onChange={(v) => setField("commissionsMonthly", v)} placeholder="0" />
         </Field>
         <Field label="Monthly freelance income" hint="Optional">
-          <CurrencyInput value={input.freelanceMonthly} onChange={(v) => setField("freelanceMonthly", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.freelanceMonthly} onChange={(v) => setField("freelanceMonthly", v)} placeholder="0" />
         </Field>
       </div>
 
@@ -71,29 +75,64 @@ export function StepIncome() {
 /* ----------------------------- Step 2: Location -------------------------- */
 export function StepLocation() {
   const { input, setFields } = useSimStore();
+  const [q, setQ] = useState("");
   const city = getCity(input.cityId)!;
+  const query = q.trim().toLowerCase();
+  const filtered = query
+    ? CITIES.filter(
+        (c) =>
+          c.name.toLowerCase().includes(query) ||
+          c.country.toLowerCase().includes(query) ||
+          c.region.toLowerCase().includes(query),
+      )
+    : CITIES;
   return (
     <div className="space-y-2">
       <SubHeading>Which city?</SubHeading>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {CITIES.map((c) => {
+      <div className="relative mb-3">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search 50+ cities or countries…"
+          className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm outline-none focus-visible:border-primary/50"
+        />
+      </div>
+      <div className="grid max-h-[360px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
+        {filtered.map((c) => {
           const selected = input.cityId === c.id;
           return (
             <button
               key={c.id}
-              onClick={() => setFields({ cityId: c.id, localityId: c.localities[0]!.id })}
-              className={`flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-all ${
+              onClick={() =>
+                setFields({ cityId: c.id, localityId: c.localities[0]!.id, monthlyInHand: c.avgNetSalaryMonthly })
+              }
+              className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
                 selected
                   ? "border-primary/60 bg-primary/[0.08] shadow-[0_0_0_1px_hsl(var(--primary)/0.4)]"
                   : "border-white/10 bg-white/[0.02] hover:border-white/20"
               }`}
             >
-              <span className="text-2xl">{c.emoji}</span>
-              <span className="font-semibold leading-tight">{c.name}</span>
-              <span className="text-xs text-muted-foreground">Tier {c.tier} · index {c.costIndex}</span>
+              <CityMark id={c.id} name={c.name} size={36} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold leading-tight">{c.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">{c.country}</span>
+              </span>
             </button>
           );
         })}
+        {filtered.length === 0 && (
+          <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No cities match “{q}”.</p>
+        )}
+      </div>
+
+      <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/[0.06] px-4 py-2.5 text-sm">
+        <CityMark id={city.id} name={city.name} size={24} />
+        <span className="text-muted-foreground">Currency auto-set to</span>
+        <span className="font-semibold text-foreground">
+          {currencyMeta(city.currency).symbol} {city.currency}
+        </span>
+        <span className="text-muted-foreground">— enter amounts in {city.currency} next.</span>
       </div>
 
       <SubHeading>Which area in {city.name}?</SubHeading>
@@ -101,6 +140,7 @@ export function StepLocation() {
         {city.localities.map((l) => {
           const selected = input.localityId === l.id;
           const sampleRent = Math.round(city.rent1bhkBase * l.rentMultiplier);
+          const sym = currencyMeta(city.currency).symbol;
           return (
             <button
               key={l.id}
@@ -117,7 +157,8 @@ export function StepLocation() {
               </span>
               <span className="shrink-0 text-right">
                 <span className="block text-xs text-muted-foreground">1BHK ~</span>
-                <span className="block text-sm font-semibold tabular">{formatINR(sampleRent, { compact: true })}</span>
+                <span className="block text-sm font-semibold tabular">{formatLocal(sampleRent, city.currency, { compact: true })}</span>
+                <span className="sr-only">{sym}</span>
               </span>
             </button>
           );
@@ -232,6 +273,8 @@ export function StepLifestyle() {
 /* ------------------------------ Step 5: Family --------------------------- */
 export function StepFamily() {
   const { input, setField } = useSimStore();
+  const cur = getCity(input.cityId)?.currency ?? "INR";
+  const sym = currencyMeta(cur).symbol;
   const total = input.supportParents + input.sendMoneyHome + input.siblingFees;
   return (
     <div className="space-y-6">
@@ -239,17 +282,17 @@ export function StepFamily() {
         Money you send or spend on family every month. Leave blank if not applicable — no judgement either way.
       </p>
       <Field label="Supporting parents" hint="Monthly">
-        <CurrencyInput value={input.supportParents} onChange={(v) => setField("supportParents", v)} placeholder="0" />
+        <CurrencyInput prefix={sym} value={input.supportParents} onChange={(v) => setField("supportParents", v)} placeholder="0" />
       </Field>
       <Field label="Money sent home" hint="Monthly">
-        <CurrencyInput value={input.sendMoneyHome} onChange={(v) => setField("sendMoneyHome", v)} placeholder="0" />
+        <CurrencyInput prefix={sym} value={input.sendMoneyHome} onChange={(v) => setField("sendMoneyHome", v)} placeholder="0" />
       </Field>
       <Field label="Sibling's education / fees" hint="Monthly">
-        <CurrencyInput value={input.siblingFees} onChange={(v) => setField("siblingFees", v)} placeholder="0" />
+        <CurrencyInput prefix={sym} value={input.siblingFees} onChange={(v) => setField("siblingFees", v)} placeholder="0" />
       </Field>
       {total > 0 && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-sm">
-          You contribute <span className="font-semibold text-foreground">{formatINR(total)}</span> to family each month.
+          You contribute <span className="font-semibold text-foreground">{formatLocal(total, cur)}</span> to family each month.
         </div>
       )}
     </div>
@@ -259,21 +302,22 @@ export function StepFamily() {
 /* ------------------------------- Step 6: Debt ---------------------------- */
 export function StepDebt() {
   const { input, setField } = useSimStore();
+  const sym = currencyMeta(getCity(input.cityId)?.currency ?? "INR").symbol;
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">EMIs are monthly. Credit card is your outstanding balance — we model the interest sting.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Education loan EMI" hint="Monthly">
-          <CurrencyInput value={input.educationLoanEmi} onChange={(v) => setField("educationLoanEmi", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.educationLoanEmi} onChange={(v) => setField("educationLoanEmi", v)} placeholder="0" />
         </Field>
         <Field label="Personal loan EMI" hint="Monthly">
-          <CurrencyInput value={input.personalLoanEmi} onChange={(v) => setField("personalLoanEmi", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.personalLoanEmi} onChange={(v) => setField("personalLoanEmi", v)} placeholder="0" />
         </Field>
         <Field label="Other EMIs" hint="Monthly">
-          <CurrencyInput value={input.otherEmis} onChange={(v) => setField("otherEmis", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.otherEmis} onChange={(v) => setField("otherEmis", v)} placeholder="0" />
         </Field>
         <Field label="Credit card outstanding" hint="Total balance">
-          <CurrencyInput value={input.creditCardOutstanding} onChange={(v) => setField("creditCardOutstanding", v)} placeholder="0" />
+          <CurrencyInput prefix={sym} value={input.creditCardOutstanding} onChange={(v) => setField("creditCardOutstanding", v)} placeholder="0" />
         </Field>
       </div>
       {input.creditCardOutstanding > 0 && (
@@ -299,8 +343,8 @@ export function StepGoals() {
 }
 
 export const STEP_COMPONENTS = [
-  StepIncome,
   StepLocation,
+  StepIncome,
   StepHousing,
   StepLifestyle,
   StepFamily,

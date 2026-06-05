@@ -10,13 +10,15 @@ import { Select, Field } from "@/components/ui/select";
 import { CurrencyInput } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { CityCompareBars, type CityCompareDatum } from "@/components/charts/city-compare-bars";
+import { CityMark } from "@/components/ui/city-mark";
 import { useSimStore } from "@/lib/store";
 import { simulate } from "@/lib/engine/simulate";
 import { compareScenarios } from "@/lib/engine/compare";
 import { CITIES, getCity } from "@/lib/data/cities";
 import { HOUSING_OPTIONS, TRANSPORT_OPTIONS, DISTANCE_OPTIONS } from "@/lib/data/options";
 import type { SimulationInput } from "@/lib/types";
-import { formatINR, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { convert, currencyMeta, formatMoney } from "@/lib/currency";
 
 type Mode = "offers" | "city";
 
@@ -78,13 +80,16 @@ function OffersCompare({ base }: { base: SimulationInput }) {
   const [b, setB] = useState<SimulationInput>({
     ...base,
     monthlyInHand: Math.round(base.monthlyInHand * 0.85),
-    cityId: base.cityId === "hyderabad" ? "pune" : "hyderabad",
-    localityId: getCity(base.cityId === "hyderabad" ? "pune" : "hyderabad")!.localities[0]!.id,
+    cityId: base.cityId === "mumbai" ? "bangalore" : "mumbai",
+    localityId: getCity(base.cityId === "mumbai" ? "bangalore" : "mumbai")!.localities[0]!.id,
   });
 
   const resA = useMemo(() => simulate(a), [a]);
   const resB = useMemo(() => simulate(b), [b]);
-  const verdict = useMemo(() => compareScenarios(resA, resB, "Offer A", "Offer B"), [resA, resB]);
+  const verdict = useMemo(
+    () => compareScenarios(resA, resB, "Offer A", "Offer B", resA.currency),
+    [resA, resB],
+  );
 
   return (
     <div className="space-y-4">
@@ -157,7 +162,7 @@ function OfferEditor({
       </CardHeader>
       <CardContent className="space-y-4">
         <Field label="Monthly in-hand">
-          <CurrencyInput value={value.monthlyInHand} onChange={(v) => set({ monthlyInHand: v })} />
+          <CurrencyInput prefix={currencyMeta(city.currency).symbol} value={value.monthlyInHand} onChange={(v) => set({ monthlyInHand: v })} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="City">
@@ -165,7 +170,7 @@ function OfferEditor({
               value={value.cityId}
               onChange={(e) => {
                 const c = getCity(e.target.value)!;
-                set({ cityId: c.id, localityId: c.localities[0]!.id });
+                set({ cityId: c.id, localityId: c.localities[0]!.id, monthlyInHand: c.avgNetSalaryMonthly });
               }}
             >
               {CITIES.map((c) => (
@@ -208,7 +213,7 @@ function OfferEditor({
         )}
 
         <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.02] p-3 text-center">
-          <Mini label="Saves/mo" value={formatINR(result.monthlySavings, { compact: true })} tone={result.monthlySavings < 0 ? "danger" : "good"} />
+          <Mini label="Saves/mo" value={formatMoney(result.monthlySavings, result.currency, { compact: true })} tone={result.monthlySavings < 0 ? "danger" : "good"} />
           <Mini label="Rate" value={`${Math.round(result.savingsRatePct)}%`} />
           <Mini label="Score" value={`${result.lifestyle.score}`} accent={result.lifestyle.band.color} />
         </div>
@@ -233,17 +238,21 @@ function Mini({ label, value, tone, accent }: { label: string; value: string; to
 
 /* ------------------------------ City compare ----------------------------- */
 function CityCompare({ base }: { base: SimulationInput }) {
-  const [selected, setSelected] = useState<string[]>(["bangalore", "hyderabad", "pune", "ahmedabad"]);
+  const baseCurrency = getCity(base.cityId)?.currency ?? "INR";
+  const [selected, setSelected] = useState<string[]>(["bangalore", "mumbai", "dubai", "singapore"]);
   const [salary, setSalary] = useState(base.monthlyInHand);
 
+  // The salary is entered in the user's home currency, then converted into each
+  // city's local currency so we compare "the same real pay" everywhere.
   const results = useMemo(() => {
     return selected.map((cityId) => {
       const city = getCity(cityId)!;
       const localityId = city.localities[2]?.id ?? city.localities[0]!.id;
-      const res = simulate({ ...base, monthlyInHand: salary, cityId, localityId });
+      const localSalary = convert(salary, baseCurrency, city.currency);
+      const res = simulate({ ...base, monthlyInHand: localSalary, cityId, localityId });
       return { city, res };
     });
-  }, [selected, salary, base]);
+  }, [selected, salary, base, baseCurrency]);
 
   const palette = ["#10b981", "#8b5cf6", "#38bdf8", "#f59e0b", "#ec4899", "#2dd4bf"];
 
@@ -263,8 +272,8 @@ function CityCompare({ base }: { base: SimulationInput }) {
     <div className="space-y-4">
       <Card>
         <CardContent className="grid gap-4 p-6 sm:grid-cols-[200px_1fr] sm:items-center">
-          <Field label="Same salary everywhere">
-            <CurrencyInput value={salary} onChange={setSalary} />
+          <Field label="Same salary everywhere" hint={`In ${baseCurrency}`}>
+            <CurrencyInput prefix={currencyMeta(baseCurrency).symbol} value={salary} onChange={setSalary} />
           </Field>
           <div>
             <div className="mb-2 text-sm text-muted-foreground">Pick cities to compare (up to 6)</div>
@@ -274,13 +283,14 @@ function CityCompare({ base }: { base: SimulationInput }) {
                   key={c.id}
                   onClick={() => toggle(c.id)}
                   className={cn(
-                    "rounded-full border px-3 py-1.5 text-sm font-medium transition-all",
+                    "inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-sm font-medium transition-all",
                     selected.includes(c.id)
                       ? "border-primary/50 bg-primary/10 text-foreground"
                       : "border-white/10 bg-white/[0.02] text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {c.emoji} {c.name}
+                  <CityMark id={c.id} name={c.name} size={22} />
+                  {c.name}
                 </button>
               ))}
             </div>
@@ -291,11 +301,11 @@ function CityCompare({ base }: { base: SimulationInput }) {
       {best && (
         <Card className="gradient-border">
           <CardContent className="flex items-center gap-3 p-6">
-            <Trophy className="size-6 text-amber-400" />
+            <CityMark id={best.city.id} name={best.city.name} size={44} />
             <div>
               <div className="text-sm text-muted-foreground">Best for your wallet</div>
               <div className="text-xl font-bold">
-                {best.city.emoji} {best.city.name} — saves {formatINR(best.res.monthlySavings, { compact: true })}/mo
+                {best.city.name} — saves {formatMoney(best.res.monthlySavings, baseCurrency, { compact: true })}/mo
                 <span className="ml-2 text-sm font-normal text-muted-foreground">
                   (score {best.res.lifestyle.score})
                 </span>
@@ -312,7 +322,7 @@ function CityCompare({ base }: { base: SimulationInput }) {
             <CardDescription>Same salary &amp; lifestyle, different city costs</CardDescription>
           </CardHeader>
           <CardContent>
-            <CityCompareBars data={savingsData} kind="money" />
+            <CityCompareBars data={savingsData} kind="money" currency={baseCurrency} />
           </CardContent>
         </Card>
         <Card>
