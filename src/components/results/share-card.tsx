@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { Compass, Download, Loader2 } from "lucide-react";
 import type { SimulationResult } from "@/lib/types";
-import { getCity, getLocality } from "@/lib/data/cities";
+import { getCity } from "@/lib/data/cities";
+import { HOUSING_OPTIONS } from "@/lib/data/options";
 import { bandFor } from "@/lib/engine/lifestyleScore";
 import { Button } from "@/components/ui/button";
 import { CityMark } from "@/components/ui/city-mark";
@@ -15,7 +16,7 @@ export function ShareCard({ result }: { result: SimulationResult }) {
   const [busy, setBusy] = useState(false);
 
   const city = getCity(result.input.cityId);
-  const locality = getLocality(result.input.cityId, result.input.localityId);
+  const housingLabel = HOUSING_OPTIONS.find((h) => h.id === result.input.housing)?.label ?? "";
   const band = bandFor(result.lifestyle.score);
 
   async function download() {
@@ -52,7 +53,7 @@ export function ShareCard({ result }: { result: SimulationResult }) {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-violet-500 text-[#070b14]">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 text-[#070b14]">
               <Compass className="size-4" strokeWidth={2.5} />
             </span>
             RelocateWise
@@ -86,7 +87,7 @@ export function ShareCard({ result }: { result: SimulationResult }) {
             <div className="font-semibold text-white">
               {formatMoney(result.input.monthlyInHand, result.currency, { compact: true })}/mo
             </div>
-            <div className="text-white/50">{locality?.name}, {city?.name}</div>
+            <div className="text-white/50">{housingLabel}, {city?.name}</div>
           </div>
           <div className="text-right">
             <div className="font-semibold text-white">{Math.round(result.savingsRatePct)}% saved</div>

@@ -7,11 +7,11 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { CITIES, COUNTRIES, type City } from "@/lib/data/cities";
+import { CITIES, type City } from "@/lib/data/cities";
 import { simulate } from "@/lib/engine/simulate";
 import { DEFAULT_INPUT } from "@/lib/store";
 import { bandFor } from "@/lib/engine/lifestyleScore";
-import { formatLocal, localToInr } from "@/lib/currency";
+import { formatLocal } from "@/lib/currency";
 import { CityMark } from "@/components/ui/city-mark";
 import { cn } from "@/lib/utils";
 
@@ -31,15 +31,15 @@ function statFor(city: City): CityStat {
   const res = simulate({
     ...DEFAULT_INPUT,
     cityId: city.id,
-    localityId: city.localities[1]?.id ?? city.localities[0]!.id,
     monthlyInHand: city.avgNetSalaryMonthly,
     housing: "1bhk",
+    rent: city.rent1bhk,
   });
   return {
     city,
     affordability: res.lifestyle.score,
     savingsRatePct: res.savingsRatePct,
-    rentInner: Math.round(city.rent1bhkBase),
+    rentInner: Math.round(city.rent1bhk),
   };
 }
 
@@ -53,7 +53,6 @@ const SORTS: { key: SortKey; label: string }[] = [
 
 export default function ExplorePage() {
   const [q, setQ] = useState("");
-  const [country, setCountry] = useState("all");
   const [sort, setSort] = useState<SortKey>("affordability");
 
   const stats = useMemo(() => CITIES.map(statFor), []);
@@ -61,24 +60,19 @@ export default function ExplorePage() {
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     let list = stats;
-    if (country !== "all") list = list.filter((s) => s.city.country === country);
     if (query)
       list = list.filter(
         (s) =>
           s.city.name.toLowerCase().includes(query) ||
-          s.city.country.toLowerCase().includes(query) ||
-          s.city.region.toLowerCase().includes(query),
+          s.city.state.toLowerCase().includes(query),
       );
     const sorted = [...list];
     sorted.sort((a, b) => {
       switch (sort) {
         case "rent":
-          return a.city.rentIndex - b.city.rentIndex;
+          return a.city.rent1bhk - b.city.rent1bhk;
         case "salary":
-          return (
-            localToInr(b.city.avgNetSalaryMonthly, b.city.currency) -
-            localToInr(a.city.avgNetSalaryMonthly, a.city.currency)
-          );
+          return b.city.avgNetSalaryMonthly - a.city.avgNetSalaryMonthly;
         case "lifestyle":
           return b.city.lifestyleRating - a.city.lifestyleRating;
         case "cost":
@@ -88,7 +82,7 @@ export default function ExplorePage() {
       }
     });
     return sorted;
-  }, [stats, q, country, sort]);
+  }, [stats, q, sort]);
 
   return (
     <>
@@ -97,30 +91,22 @@ export default function ExplorePage() {
         <div className="max-w-2xl">
           <h1 className="text-4xl font-bold tracking-tight">Cities</h1>
           <p className="mt-2 text-muted-foreground">
-            {CITIES.length} cities in {COUNTRIES.length} countries, ranked by how far a typical local
-            salary goes. Search, filter by country, or sort by what matters to you.
+            India&apos;s {CITIES.length} biggest cities, ranked by how far a typical local salary
+            goes. Search or sort by what matters to you.
           </p>
         </div>
 
         {/* Controls */}
-        <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search city or country…"
+              placeholder="Search cities…"
               className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm outline-none focus-visible:border-primary/50"
             />
           </div>
-          <Select value={country} onChange={(e) => setCountry(e.target.value)} wrapperClassName="min-w-[160px]">
-            <option value="all">All countries</option>
-            {COUNTRIES.map((c) => (
-              <option key={c.country} value={c.country}>
-                {c.country}
-              </option>
-            ))}
-          </Select>
           <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} wrapperClassName="min-w-[180px]">
             {SORTS.map((s) => (
               <option key={s.key} value={s.key}>
@@ -140,13 +126,13 @@ export default function ExplorePage() {
             const band = bandFor(affordability);
             return (
               <Link key={city.id} href={`/cities/${city.id}`}>
-                <Card className="group h-full p-5 transition-colors hover:bg-white/[0.05]">
+                <Card className="group h-full p-5 card-hover">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                       <CityMark id={city.id} name={city.name} size={42} />
                       <div>
                         <div className="font-semibold leading-tight">{city.name}</div>
-                        <div className="text-xs text-muted-foreground">{city.country}</div>
+                        <div className="text-xs text-muted-foreground">{city.state}</div>
                       </div>
                     </div>
                     <div className="text-right">
@@ -187,7 +173,7 @@ export default function ExplorePage() {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" | "danger" }) {
   return (
     <div>
-      <div className={cn("font-semibold tabular", tone === "danger" ? "text-red-400" : tone === "good" ? "text-emerald-400" : "text-foreground")}>
+      <div className={cn("font-semibold tabular", tone === "danger" ? "text-red-400" : tone === "good" ? "text-cyan-300" : "text-foreground")}>
         {value}
       </div>
       <div className="text-[11px] text-muted-foreground">{label}</div>

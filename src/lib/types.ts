@@ -105,11 +105,11 @@ export const simulationInputSchema = z.object({
 
   // Location
   cityId: z.string().min(1),
-  localityId: z.string().min(1),
 
   // Housing
   housing: z.enum(HOUSING_TYPES),
   flatmates: z.number().int().min(0).max(6).default(1), // for shared options
+  rent: z.number().min(0).max(50_00_000).default(0), // the user's actual monthly rent / share
 
   // Commute
   transport: z.enum(TRANSPORT_MODES),
@@ -223,6 +223,12 @@ export interface GoalProgress {
   feasible: boolean;
 }
 
+export interface Verdict {
+  label: "Comfortable" | "Tight but manageable" | "Financially risky" | "Not recommended";
+  tone: "good" | "ok" | "warning" | "danger";
+  summary: string;
+}
+
 export interface SimulationResult {
   input: SimulationInput;
   /** Display currency for every monetary value in this result (engine base = INR). */
@@ -230,7 +236,13 @@ export interface SimulationResult {
   grossMonthlyIncome: number;
   totalMonthlyExpenses: number;
   monthlySavings: number;
+  annualSavings: number;
   savingsRatePct: number;
+  necessitiesPct: number;
+  affordabilityScore: number;
+  financialStressScore: number;
+  recommendedMinSalary: number;
+  verdict: Verdict;
   expenses: ExpenseLine[];
   burdens: {
     housingPct: number;

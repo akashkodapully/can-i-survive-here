@@ -19,12 +19,12 @@ export function NetWorthArea({ data, currency }: { data: ProjectionPoint[]; curr
       <AreaChart data={data} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
         <defs>
           <linearGradient id="nwFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.5} />
-            <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+            <stop offset="0%" stopColor="#7BCBFF" stopOpacity={0.5} />
+            <stop offset="100%" stopColor="#7BCBFF" stopOpacity={0} />
           </linearGradient>
           <linearGradient id="invFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
-            <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+            <stop offset="0%" stopColor="#52E5FF" stopOpacity={0.4} />
+            <stop offset="100%" stopColor="#52E5FF" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke={CHART_GRID} vertical={false} />
@@ -49,7 +49,7 @@ export function NetWorthArea({ data, currency }: { data: ProjectionPoint[]; curr
           type="monotone"
           dataKey="netWorth"
           name="Net worth"
-          stroke="#a78bfa"
+          stroke="#7BCBFF"
           strokeWidth={2.5}
           fill="url(#nwFill)"
         />
@@ -57,7 +57,7 @@ export function NetWorthArea({ data, currency }: { data: ProjectionPoint[]; curr
           type="monotone"
           dataKey="investments"
           name="Investments"
-          stroke="#34d399"
+          stroke="#52E5FF"
           strokeWidth={2}
           fill="url(#invFill)"
         />

@@ -13,8 +13,8 @@ export function Footer() {
               <Wordmark className="text-[15px]" />
             </div>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              A cost-of-living tool for anyone thinking about moving. 56 cities, each in its own
-              currency.
+              A cost-of-living tool for anyone moving within India. Real numbers for 11 of the
+              country&apos;s biggest cities.
             </p>
           </div>
 

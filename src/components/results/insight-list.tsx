@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const SEVERITY = {
   critical: { icon: XCircle, color: "text-red-400", ring: "border-red-500/20 bg-red-500/[0.05]" },
   warning: { icon: AlertTriangle, color: "text-amber-400", ring: "border-amber-500/20 bg-amber-500/[0.05]" },
-  positive: { icon: CheckCircle2, color: "text-emerald-400", ring: "border-emerald-500/20 bg-emerald-500/[0.05]" },
+  positive: { icon: CheckCircle2, color: "text-cyan-400", ring: "border-cyan-500/20 bg-cyan-500/[0.05]" },
   info: { icon: Info, color: "text-sky-400", ring: "border-sky-500/20 bg-sky-500/[0.05]" },
 } as const;
 

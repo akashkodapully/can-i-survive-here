@@ -215,7 +215,7 @@ const EMOJI_BY_BAND: Record<string, string> = {
 export function computeRealityCheck(ctx: RealityContext): RealityCheck {
   const bandId = bandIdFor(ctx.score);
   const seed = hashString(
-    `${ctx.input.cityId}|${ctx.input.localityId}|${ctx.input.housing}|${Math.round(
+    `${ctx.input.cityId}|${ctx.input.rent}|${ctx.input.housing}|${Math.round(
       ctx.input.monthlyInHand,
     )}|${Math.round(ctx.savingsRatePct)}|${ctx.input.transport}|${ctx.input.delivery}`,
   );

@@ -14,11 +14,11 @@ import { CityMark } from "@/components/ui/city-mark";
 import { useSimStore } from "@/lib/store";
 import { simulate } from "@/lib/engine/simulate";
 import { compareScenarios } from "@/lib/engine/compare";
-import { CITIES, getCity } from "@/lib/data/cities";
+import { CITIES, getCity, estimateRent } from "@/lib/data/cities";
 import { HOUSING_OPTIONS, TRANSPORT_OPTIONS, DISTANCE_OPTIONS } from "@/lib/data/options";
 import type { SimulationInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { convert, currencyMeta, formatMoney } from "@/lib/currency";
+import { currencyMeta, formatMoney } from "@/lib/currency";
 
 type Mode = "offers" | "city";
 
@@ -77,11 +77,14 @@ export default function ComparePage() {
 /* ----------------------------- Offers compare ---------------------------- */
 function OffersCompare({ base }: { base: SimulationInput }) {
   const [a, setA] = useState<SimulationInput>({ ...base });
-  const [b, setB] = useState<SimulationInput>({
-    ...base,
-    monthlyInHand: Math.round(base.monthlyInHand * 0.85),
-    cityId: base.cityId === "mumbai" ? "bangalore" : "mumbai",
-    localityId: getCity(base.cityId === "mumbai" ? "bangalore" : "mumbai")!.localities[0]!.id,
+  const [b, setB] = useState<SimulationInput>(() => {
+    const altCity = base.cityId === "mumbai" ? "bengaluru" : "mumbai";
+    return {
+      ...base,
+      monthlyInHand: Math.round(base.monthlyInHand * 0.85),
+      cityId: altCity,
+      rent: estimateRent(altCity, base.housing, base.flatmates),
+    };
   });
 
   const resA = useMemo(() => simulate(a), [a]);
@@ -94,8 +97,8 @@ function OffersCompare({ base }: { base: SimulationInput }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <OfferEditor title="Offer A" accent="#10b981" value={a} onChange={setA} winner={verdict.winner === "a"} result={resA} />
-        <OfferEditor title="Offer B" accent="#8b5cf6" value={b} onChange={setB} winner={verdict.winner === "b"} result={resB} />
+        <OfferEditor title="Offer A" accent="#52E5FF" value={a} onChange={setA} winner={verdict.winner === "a"} result={resA} />
+        <OfferEditor title="Offer B" accent="#7BCBFF" value={b} onChange={setB} winner={verdict.winner === "b"} result={resB} />
       </div>
 
       <Card className="gradient-border overflow-hidden">
@@ -170,7 +173,7 @@ function OfferEditor({
               value={value.cityId}
               onChange={(e) => {
                 const c = getCity(e.target.value)!;
-                set({ cityId: c.id, localityId: c.localities[0]!.id, monthlyInHand: c.avgNetSalaryMonthly });
+                set({ cityId: c.id, monthlyInHand: c.avgNetSalaryMonthly, rent: estimateRent(c.id, value.housing, value.flatmates) });
               }}
             >
               {CITIES.map((c) => (
@@ -178,21 +181,23 @@ function OfferEditor({
               ))}
             </Select>
           </Field>
-          <Field label="Locality">
-            <Select value={value.localityId} onChange={(e) => set({ localityId: e.target.value })}>
-              {city.localities.map((l) => (
-                <option key={l.id} value={l.id}>{l.name}</option>
+          <Field label="Housing">
+            <Select
+              value={value.housing}
+              onChange={(e) => {
+                const housing = e.target.value as SimulationInput["housing"];
+                set({ housing, rent: estimateRent(value.cityId, housing, value.flatmates) });
+              }}
+            >
+              {HOUSING_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>{o.label}</option>
               ))}
             </Select>
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Housing">
-            <Select value={value.housing} onChange={(e) => set({ housing: e.target.value as SimulationInput["housing"] })}>
-              {HOUSING_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>{o.label}</option>
-              ))}
-            </Select>
+          <Field label="Monthly rent">
+            <CurrencyInput prefix={currencyMeta(city.currency).symbol} value={value.rent} onChange={(v) => set({ rent: v })} />
           </Field>
           <Field label="Commute">
             <Select value={value.transport} onChange={(e) => set({ transport: e.target.value as SimulationInput["transport"] })}>
@@ -226,7 +231,7 @@ function Mini({ label, value, tone, accent }: { label: string; value: string; to
   return (
     <div>
       <div
-        className={cn("text-lg font-bold tabular", tone === "danger" ? "text-red-400" : tone === "good" ? "text-emerald-400" : "text-foreground")}
+        className={cn("text-lg font-bold tabular", tone === "danger" ? "text-red-400" : tone === "good" ? "text-cyan-400" : "text-foreground")}
         style={accent ? { color: accent } : undefined}
       >
         {value}
@@ -239,28 +244,30 @@ function Mini({ label, value, tone, accent }: { label: string; value: string; to
 /* ------------------------------ City compare ----------------------------- */
 function CityCompare({ base }: { base: SimulationInput }) {
   const baseCurrency = getCity(base.cityId)?.currency ?? "INR";
-  const [selected, setSelected] = useState<string[]>(["bangalore", "mumbai", "dubai", "singapore"]);
+  const [selected, setSelected] = useState<string[]>(["bengaluru", "mumbai", "hyderabad", "pune"]);
   const [salary, setSalary] = useState(base.monthlyInHand);
 
-  // The salary is entered in the user's home currency, then converted into each
-  // city's local currency so we compare "the same real pay" everywhere.
+  // Same salary applied to each city, with that city's estimated rent.
   const results = useMemo(() => {
     return selected.map((cityId) => {
       const city = getCity(cityId)!;
-      const localityId = city.localities[2]?.id ?? city.localities[0]!.id;
-      const localSalary = convert(salary, baseCurrency, city.currency);
-      const res = simulate({ ...base, monthlyInHand: localSalary, cityId, localityId });
+      const res = simulate({
+        ...base,
+        monthlyInHand: salary,
+        cityId,
+        rent: estimateRent(cityId, base.housing, base.flatmates),
+      });
       return { city, res };
     });
-  }, [selected, salary, base, baseCurrency]);
+  }, [selected, salary, base]);
 
-  const palette = ["#10b981", "#8b5cf6", "#38bdf8", "#f59e0b", "#ec4899", "#2dd4bf"];
+  const palette = ["#52E5FF", "#7BCBFF", "#38bdf8", "#f59e0b", "#5EE0C8", "#FF8DA1"];
 
   const savingsData: CityCompareDatum[] = results
-    .map((r, i) => ({ city: r.city.name, emoji: r.city.emoji, value: r.res.monthlySavings, color: palette[i % palette.length]! }))
+    .map((r, i) => ({ city: r.city.name, value: r.res.monthlySavings, color: palette[i % palette.length]! }))
     .sort((a, b) => b.value - a.value);
   const scoreData: CityCompareDatum[] = results
-    .map((r, i) => ({ city: r.city.name, emoji: r.city.emoji, value: r.res.lifestyle.score, color: palette[i % palette.length]! }))
+    .map((r, i) => ({ city: r.city.name, value: r.res.lifestyle.score, color: palette[i % palette.length]! }))
     .sort((a, b) => b.value - a.value);
 
   const best = [...results].sort((a, b) => b.res.monthlySavings - a.res.monthlySavings)[0];

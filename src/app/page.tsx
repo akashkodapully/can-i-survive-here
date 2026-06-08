@@ -52,15 +52,15 @@ const FEATURES = [
 ];
 
 const FEATURED_CITY_IDS = [
-  "bangalore",
   "mumbai",
-  "new-york",
-  "seattle",
-  "london",
-  "dubai",
-  "singapore",
-  "tokyo",
-  "berlin",
+  "delhi",
+  "bengaluru",
+  "hyderabad",
+  "pune",
+  "chennai",
+  "kolkata",
+  "ahmedabad",
+  "jaipur",
 ];
 
 export default function HomePage() {
@@ -84,8 +84,8 @@ export default function HomePage() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <Card key={f.title} className="p-6 transition-colors hover:bg-white/[0.05]">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400/20 to-violet-500/20 text-primary">
+              <Card key={f.title} className="p-6 card-hover">
+                <div className="flex size-11 items-center justify-center rounded-xl border border-cyan-500/15 bg-cyan-500/[0.08] text-cyan-300">
                   <f.icon className="size-5" />
                 </div>
                 <h3 className="mt-4 font-semibold">{f.title}</h3>
@@ -127,8 +127,8 @@ export default function HomePage() {
             <div>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{CITIES.length} cities, covered</h2>
               <p className="mt-3 max-w-lg text-muted-foreground">
-                Each one has its own typical rents, prices and salaries, shown in the local currency.
-                Mumbai works the same way as Zurich.
+                Each one has its own rents, prices and typical salaries. Mumbai and Kochi are scored
+                the same way, so you can compare them honestly.
               </p>
             </div>
             <Link href="/explore">
@@ -141,7 +141,7 @@ export default function HomePage() {
             {FEATURED_CITY_IDS.map((id) => CITIES.find((c) => c.id === id)).map((c) =>
               c ? (
                 <Link key={c.id} href={`/cities/${c.id}`}>
-                  <Card className="group flex items-center gap-4 p-5 transition-colors hover:bg-white/[0.05]">
+                  <Card className="group flex items-center gap-4 p-5 card-hover">
                     <CityMark id={c.id} name={c.name} size={44} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -163,7 +163,7 @@ export default function HomePage() {
         {/* CTA */}
         <section className="mx-auto mt-28 max-w-4xl px-6">
           <Card className="gradient-border relative overflow-hidden p-10 text-center sm:p-14">
-            <div className="pointer-events-none absolute inset-0 -z-10 animate-pulse-glow bg-[radial-gradient(50%_60%_at_50%_0%,hsl(var(--accent)/0.25),transparent_70%)]" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_0%,hsl(168_70%_28%/0.12),transparent_70%)]" />
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Try it with your own numbers
             </h2>

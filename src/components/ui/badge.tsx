@@ -10,7 +10,7 @@ const badgeVariants = cva(
         default: "border-white/10 bg-white/[0.05] text-foreground",
         primary: "border-primary/30 bg-primary/10 text-primary",
         accent: "border-accent/30 bg-accent/10 text-accent",
-        success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+        success: "border-cyan-500/30 bg-cyan-500/10 text-cyan-400",
         warning: "border-amber-500/30 bg-amber-500/10 text-amber-400",
         danger: "border-red-500/30 bg-red-500/10 text-red-400",
         info: "border-sky-500/30 bg-sky-500/10 text-sky-400",

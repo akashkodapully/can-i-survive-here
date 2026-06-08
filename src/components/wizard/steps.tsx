@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Minus, Plus, Search } from "lucide-react";
 import { useSimStore } from "@/lib/store";
-import { CITIES, getCity } from "@/lib/data/cities";
+import { CITIES, getCity, estimateRent } from "@/lib/data/cities";
 import { currencyMeta, formatLocal } from "@/lib/currency";
 import {
   ALCOHOL_OPTIONS,
@@ -94,29 +94,39 @@ export function StepLocation() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search 50+ cities or countries…"
+          placeholder="Search cities…"
           className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm outline-none focus-visible:border-primary/50"
         />
       </div>
-      <div className="grid max-h-[360px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
+      <div className="grid max-h-[420px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
         {filtered.map((c) => {
           const selected = input.cityId === c.id;
           return (
             <button
               key={c.id}
               onClick={() =>
-                setFields({ cityId: c.id, localityId: c.localities[0]!.id, monthlyInHand: c.avgNetSalaryMonthly })
+                setFields({
+                  cityId: c.id,
+                  monthlyInHand: c.avgNetSalaryMonthly,
+                  rent: estimateRent(c.id, input.housing, input.flatmates),
+                })
               }
-              className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
+              className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
                 selected
                   ? "border-primary/60 bg-primary/[0.08] shadow-[0_0_0_1px_hsl(var(--primary)/0.4)]"
                   : "border-white/10 bg-white/[0.02] hover:border-white/20"
               }`}
             >
-              <CityMark id={c.id} name={c.name} size={36} />
-              <span className="min-w-0">
+              <CityMark id={c.id} name={c.name} size={38} />
+              <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold leading-tight">{c.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{c.country}</span>
+                <span className="block truncate text-xs text-muted-foreground">{c.state}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-sm font-semibold tabular">
+                  {formatLocal(c.rent1bhk, city.currency, { compact: true })}
+                </span>
+                <span className="block text-[10px] text-muted-foreground">1BHK / mo</span>
               </span>
             </button>
           );
@@ -125,57 +135,26 @@ export function StepLocation() {
           <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No cities match “{q}”.</p>
         )}
       </div>
-
-      <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/[0.06] px-4 py-2.5 text-sm">
-        <CityMark id={city.id} name={city.name} size={24} />
-        <span className="text-muted-foreground">Currency auto-set to</span>
-        <span className="font-semibold text-foreground">
-          {currencyMeta(city.currency).symbol} {city.currency}
-        </span>
-        <span className="text-muted-foreground">— enter amounts in {city.currency} next.</span>
-      </div>
-
-      <SubHeading>Which area in {city.name}?</SubHeading>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {city.localities.map((l) => {
-          const selected = input.localityId === l.id;
-          const sampleRent = Math.round(city.rent1bhkBase * l.rentMultiplier);
-          const sym = currencyMeta(city.currency).symbol;
-          return (
-            <button
-              key={l.id}
-              onClick={() => setFields({ localityId: l.id })}
-              className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-all ${
-                selected
-                  ? "border-primary/60 bg-primary/[0.08]"
-                  : "border-white/10 bg-white/[0.02] hover:border-white/20"
-              }`}
-            >
-              <span className="min-w-0">
-                <span className="block font-medium leading-tight">{l.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{l.vibe}</span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="block text-xs text-muted-foreground">1BHK ~</span>
-                <span className="block text-sm font-semibold tabular">{formatLocal(sampleRent, city.currency, { compact: true })}</span>
-                <span className="sr-only">{sym}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
 
 /* ------------------------------ Step 3: Housing -------------------------- */
 export function StepHousing() {
-  const { input, setField } = useSimStore();
+  const { input, setField, setFields } = useSimStore();
   const isShared = input.housing === "shared_flat";
+  const sym = currencyMeta(getCity(input.cityId)?.currency ?? "INR").symbol;
+  const estimate = estimateRent(input.cityId, input.housing, input.flatmates);
+
+  const changeHousing = (v: typeof input.housing) =>
+    setFields({ housing: v, rent: estimateRent(input.cityId, v, input.flatmates) });
+  const changeFlatmates = (n: number) =>
+    setFields({ flatmates: n, rent: estimateRent(input.cityId, input.housing, n) });
+
   return (
     <div>
       <SubHeading>Housing setup</SubHeading>
-      <OptionGrid options={HOUSING_OPTIONS} value={input.housing} onChange={(v) => setField("housing", v)} columns={2} />
+      <OptionGrid options={HOUSING_OPTIONS} value={input.housing} onChange={changeHousing} columns={2} />
 
       {isShared && (
         <div className="mt-4 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.02] p-4">
@@ -185,19 +164,38 @@ export function StepHousing() {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setField("flatmates", Math.max(1, input.flatmates - 1))}
+              onClick={() => changeFlatmates(Math.max(1, input.flatmates - 1))}
               className="flex size-9 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5"
             >
               <Minus className="size-4" />
             </button>
             <span className="w-6 text-center text-lg font-semibold tabular">{input.flatmates}</span>
             <button
-              onClick={() => setField("flatmates", Math.min(5, input.flatmates + 1))}
+              onClick={() => changeFlatmates(Math.min(5, input.flatmates + 1))}
               className="flex size-9 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5"
             >
               <Plus className="size-4" />
             </button>
           </div>
+        </div>
+      )}
+
+      {input.housing !== "with_parents" && (
+        <div className="mt-5">
+          <Field
+            label="Your monthly rent"
+            hint={estimate > 0 ? `typical here ~${formatLocal(estimate, "INR", { compact: true })}` : undefined}
+          >
+            <CurrencyInput prefix={sym} value={input.rent} onChange={(v) => setField("rent", v)} />
+          </Field>
+          {input.rent !== estimate && estimate > 0 && (
+            <button
+              onClick={() => setField("rent", estimate)}
+              className="mt-1.5 text-xs font-medium text-primary hover:underline"
+            >
+              Reset to typical estimate
+            </button>
+          )}
         </div>
       )}
 

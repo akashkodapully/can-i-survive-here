@@ -19,11 +19,11 @@ interface Preset {
 const PRESETS: Preset[] = [
   {
     name: "₹25k · Mumbai · solo 1BHK",
-    blurb: "Daily Swiggy, daily cabs",
+    blurb: "Daily delivery, daily cabs",
     patch: {
       monthlyInHand: 25000,
       cityId: "mumbai",
-      localityId: "andheri",
+      rent: 42000,
       housing: "1bhk",
       transport: "cab",
       distance: "10to20",
@@ -33,12 +33,12 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    name: "₹40k · Bangalore · shared flat",
+    name: "₹40k · Bengaluru · shared flat",
     blurb: "Sensible, metro, cooks sometimes",
     patch: {
       monthlyInHand: 40000,
-      cityId: "bangalore",
-      localityId: "hsr",
+      cityId: "bengaluru",
+      rent: 20000,
       housing: "shared_flat",
       flatmates: 1,
       transport: "metro",
@@ -48,14 +48,14 @@ const PRESETS: Preset[] = [
     },
   },
   {
-    name: "$7k · New York · studio",
-    blurb: "Big tech salary, brutal rent",
+    name: "₹1.1L · Hyderabad · 1BHK",
+    blurb: "Strong income, low costs",
     patch: {
-      monthlyInHand: 7000,
-      cityId: "new-york",
-      localityId: "inner",
-      housing: "studio",
-      transport: "metro",
+      monthlyInHand: 110000,
+      cityId: "hyderabad",
+      rent: 20000,
+      housing: "1bhk",
+      transport: "bike",
       distance: "5to10",
       delivery: "frequently",
       eatingOut: "multiple_weekly",
@@ -129,7 +129,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "go
     <div>
       <div
         className={`text-xl font-bold tabular ${
-          tone === "danger" ? "text-red-400" : tone === "good" ? "text-emerald-400" : "text-foreground"
+          tone === "danger" ? "text-red-400" : tone === "good" ? "text-cyan-300" : "text-foreground"
         }`}
       >
         {value}

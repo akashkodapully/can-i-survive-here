@@ -14,7 +14,6 @@ import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 export interface CityCompareDatum {
   city: string;
-  emoji: string;
   value: number;
   color: string;
 }

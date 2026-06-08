@@ -13,11 +13,11 @@ interface BurdenRow {
 
 export function BurdenBars({ result }: { result: SimulationResult }) {
   const rows: BurdenRow[] = [
-    { label: "Housing", pct: result.burdens.housingPct, recommended: 30, color: "#8b5cf6" },
+    { label: "Housing", pct: result.burdens.housingPct, recommended: 30, color: "#7BCBFF" },
     { label: "Transport", pct: result.burdens.transportPct, recommended: 12, color: "#38bdf8" },
     { label: "Food", pct: result.burdens.foodPct, recommended: 20, color: "#f59e0b" },
     { label: "Lifestyle", pct: result.burdens.lifestylePct, recommended: 15, color: "#ec4899" },
-    { label: "Family", pct: result.burdens.familyPct, recommended: 20, color: "#2dd4bf" },
+    { label: "Family", pct: result.burdens.familyPct, recommended: 20, color: "#5EE0C8" },
     { label: "Debt", pct: result.burdens.debtPct, recommended: 15, color: "#ef4444" },
   ];
 

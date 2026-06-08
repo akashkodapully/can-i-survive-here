@@ -7,7 +7,7 @@ import { Footer } from "@/components/site/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CITIES, getCity } from "@/lib/data/cities";
+import { CITIES, getCity, estimateRent } from "@/lib/data/cities";
 import { simulate } from "@/lib/engine/simulate";
 import type { SimulationInput } from "@/lib/types";
 import { formatLocal, formatMoney } from "@/lib/currency";
@@ -31,7 +31,7 @@ export async function generateMetadata({
   };
 }
 
-function sampleInput(cityId: string, localityId: string, salary: number): SimulationInput {
+function sampleInput(cityId: string, salary: number): SimulationInput {
   return {
     monthlyInHand: salary,
     bonusAnnual: 0,
@@ -39,9 +39,9 @@ function sampleInput(cityId: string, localityId: string, salary: number): Simula
     freelanceMonthly: 0,
     expectedRaisePct: 8,
     cityId,
-    localityId,
     housing: "shared_flat",
     flatmates: 1,
+    rent: estimateRent(cityId, "shared_flat", 1),
     transport: "metro",
     distance: "5to10",
     cooking: "sometimes",
@@ -73,11 +73,10 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const city = getCity(cityId);
   if (!city) notFound();
 
-  const midLocality = city.localities[2] ?? city.localities[0]!;
   // City-appropriate sample salaries, anchored to the local typical net pay.
   const avg = city.avgNetSalaryMonthly;
   const salaries = [0.6, 1, 1.5, 2.2].map((m) => Math.round((avg * m) / 1000) * 1000);
-  const scenarios = salaries.map((s) => ({ salary: s, res: simulate(sampleInput(city.id, midLocality.id, s)) }));
+  const scenarios = salaries.map((s) => ({ salary: s, res: simulate(sampleInput(city.id, s)) }));
 
   return (
     <>
@@ -112,7 +111,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         <section className="mt-12">
           <h2 className="text-2xl font-bold tracking-tight">What different salaries look like</h2>
           <p className="mt-1 text-muted-foreground">
-            Shared flat in {midLocality.name}, metro commute, moderate lifestyle.
+            Shared flat, metro commute, moderate lifestyle.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {scenarios.map(({ salary, res }) => (
@@ -130,7 +129,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                 <div className="mt-3 border-t border-white/5 pt-3 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Saves</span>
-                    <span className={res.monthlySavings < 0 ? "font-semibold text-red-400" : "font-semibold text-emerald-400"}>
+                    <span className={res.monthlySavings < 0 ? "font-semibold text-red-400" : "font-semibold text-cyan-300"}>
                       {formatMoney(res.monthlySavings, res.currency, { compact: true })}
                     </span>
                   </div>

@@ -1,14 +1,13 @@
 import type { SimulationInput, SimulationResult } from "@/lib/types";
 import { getCity } from "@/lib/data/cities";
 import { localToInr } from "@/lib/currency";
-import { computeExpenses, grossMonthlyIncome, sumByCategory } from "./expenses";
+import { computeExpenses, grossMonthlyIncome, sumByCategory, NECESSITY_KEYS } from "./expenses";
 import { computeLifestyleScore } from "./lifestyleScore";
 import { computeRealityCheck } from "./realityCheck";
 import { generateInsights } from "./insights";
 import { computeProjections } from "./projections";
 import { computeGoalProgress } from "./goals";
-
-const EMERGENCY_FUND_MONTHS = 6;
+import { computeVerdict, financialStressScore, recommendedMinSalary, type MetricsContext } from "./verdict";
 
 export function simulate(rawInput: SimulationInput): SimulationResult {
   const city = getCity(rawInput.cityId);
@@ -36,7 +35,7 @@ export function simulate(rawInput: SimulationInput): SimulationResult {
 
   const gross = grossMonthlyIncome(input);
   const breakdown = computeExpenses(input);
-  const { lines, total: totalExpenses, locality } = breakdown;
+  const { lines, total: totalExpenses } = breakdown;
 
   const monthlySavings = gross - totalExpenses;
   const savingsRatePct = gross > 0 ? (monthlySavings / gross) * 100 : 0;
@@ -53,8 +52,14 @@ export function simulate(rawInput: SimulationInput): SimulationResult {
     debtPct: gross > 0 ? ((categoryTotals.debt ?? 0) / gross) * 100 : 0,
   };
 
-  const emergencyTarget = totalExpenses * EMERGENCY_FUND_MONTHS;
+  const emergencyMonths = city.costs.emergencyFundMonths ?? 6;
+  const emergencyTarget = totalExpenses * emergencyMonths;
   const monthsToEmergencyFund = monthlySavings > 0 ? Math.ceil(emergencyTarget / monthlySavings) : null;
+
+  // Necessities (non-discretionary spend) vs income.
+  const necessities = lines.filter((l) => NECESSITY_KEYS.has(l.key)).reduce((s, l) => s + l.amount, 0);
+  const necessitiesPct = gross > 0 ? (necessities / gross) * 100 : 0;
+  const annualSavings = monthlySavings * 12;
 
   // Discretionary = lifestyle + dining out (not groceries) — the "joy" spend.
   const dining = lineAmount("eating_out") + lineAmount("delivery");
@@ -82,7 +87,6 @@ export function simulate(rawInput: SimulationInput): SimulationResult {
   const insights = generateInsights({
     input,
     city,
-    locality,
     currency,
     gross,
     totalExpenses,
@@ -99,7 +103,7 @@ export function simulate(rawInput: SimulationInput): SimulationResult {
     input,
     grossMonthly: gross,
     monthlyExpenses: totalExpenses,
-    emergencyTargetMonths: EMERGENCY_FUND_MONTHS,
+    emergencyTargetMonths: emergencyMonths,
   });
 
   const goals = computeGoalProgress(input, city, totalExpenses, projections);
@@ -108,16 +112,32 @@ export function simulate(rawInput: SimulationInput): SimulationResult {
   const disposableAfterEssentials =
     gross - essentials - (categoryTotals.housing ?? 0) - (categoryTotals.debt ?? 0);
 
+  const metricsCtx: MetricsContext = {
+    savingsRatePct,
+    necessitiesPct,
+    debtPct: burdens.debtPct,
+    monthsToEmergencyFund,
+    totalExpenses,
+    necessities,
+    cityName: city.name,
+  };
+
   return {
     input,
     currency,
     grossMonthlyIncome: gross,
     totalMonthlyExpenses: totalExpenses,
     monthlySavings,
+    annualSavings,
     savingsRatePct,
+    necessitiesPct,
+    affordabilityScore: lifestyle.score,
+    financialStressScore: financialStressScore(metricsCtx),
+    recommendedMinSalary: recommendedMinSalary(metricsCtx),
+    verdict: computeVerdict(metricsCtx),
     expenses: lines,
     burdens,
-    emergencyFundTargetMonths: EMERGENCY_FUND_MONTHS,
+    emergencyFundTargetMonths: emergencyMonths,
     monthsToEmergencyFund,
     lifestyle,
     realityCheck,

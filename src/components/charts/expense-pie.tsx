@@ -21,7 +21,7 @@ export function ExpensePie({ expenses, savings, currency }: ExpensePieProps) {
     .filter((c) => (byCat[c] ?? 0) > 0)
     .map((c) => ({ name: CATEGORY_META[c].label, value: byCat[c]!, color: CATEGORY_META[c].color }));
 
-  if (savings > 0) data.push({ name: "Savings", value: savings, color: "#10b981" });
+  if (savings > 0) data.push({ name: "Savings", value: savings, color: "#52E5FF" });
 
   const total = data.reduce((s, d) => s + d.value, 0);
 

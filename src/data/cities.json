@@ -1,0 +1,232 @@
+{
+  "_meta": {
+    "currency": "INR",
+    "year": 2026,
+    "updated": "2026-06",
+    "assumptions": "Monthly figures in INR for a single working professional unless noted. Rent is for an 'average' area; budget and premium areas scale by the area factors. Childcare and schooling are per child. Numbers are researched estimates meant to be directionally accurate and easy to update, not exact quotes.",
+    "areaFactors": { "budget": 0.78, "average": 1.0, "premium": 1.4 },
+    "housingFactors": {
+      "with_parents": 0,
+      "shared_pg": 0.52,
+      "shared_flat": 0.6,
+      "studio": 0.78,
+      "1bhk": 1.0,
+      "2bhk": 1.62
+    },
+    "tierFactors": {
+      "entertainment": { "budget": 0.4, "average": 1.0, "premium": 2.1 },
+      "gym": { "budget": 0.5, "average": 1.0, "premium": 2.4 }
+    }
+  },
+  "cities": [
+    {
+      "id": "mumbai", "name": "Mumbai", "state": "Maharashtra", "tier": 1,
+      "population": 21000000, "qualityOfLife": 72, "avgNetSalary": 65000,
+      "blurb": "India's financial capital. The highest salaries in the country, and rent that swallows them whole.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Mira Road, Vasai, Dombivli", "factor": 0.78 },
+        { "id": "average", "name": "Mid", "examples": "Andheri, Chembur, Goregaon", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Bandra, Powai, Lower Parel", "factor": 1.4 }
+      ],
+      "rent1bhk": 42000,
+      "costs": {
+        "utilities": 3500, "groceriesSolo": 7000, "mealOut": 450, "deliveryOrder": 520,
+        "publicTransportMonthly": 1100, "autoPerKm": 24, "cabPerKm": 20, "fuelPerLitre": 110,
+        "bikeMaintenanceMonthly": 700, "bikeMileage": 45,
+        "carMaintenanceMonthly": 3500, "carMileage": 13, "parkingMonthly": 3500,
+        "healthcareMonthly": 2200, "childcareMonthly": 22000, "schoolingMonthly": 18000,
+        "entertainment": 6000, "gym": 2600, "smokingPerPack": 380, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "delhi", "name": "Delhi", "state": "Delhi NCR", "tier": 1,
+      "population": 32000000, "qualityOfLife": 70, "avgNetSalary": 60000,
+      "blurb": "The capital. Power, history and the country's best metro, spread across a sprawling NCR.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Laxmi Nagar, Uttam Nagar, Ghaziabad", "factor": 0.74 },
+        { "id": "average", "name": "Mid", "examples": "Dwarka, Noida 62, Indirapuram", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Saket, Gurgaon Cyber City, GK", "factor": 1.45 }
+      ],
+      "rent1bhk": 26000,
+      "costs": {
+        "utilities": 3400, "groceriesSolo": 6000, "mealOut": 400, "deliveryOrder": 460,
+        "publicTransportMonthly": 1500, "autoPerKm": 22, "cabPerKm": 18, "fuelPerLitre": 96,
+        "bikeMaintenanceMonthly": 600, "bikeMileage": 48,
+        "carMaintenanceMonthly": 3000, "carMileage": 14, "parkingMonthly": 2500,
+        "healthcareMonthly": 1900, "childcareMonthly": 18000, "schoolingMonthly": 14000,
+        "entertainment": 5000, "gym": 2200, "smokingPerPack": 340, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "bengaluru", "name": "Bengaluru", "state": "Karnataka", "tier": 1,
+      "population": 13000000, "qualityOfLife": 74, "avgNetSalary": 62000,
+      "blurb": "India's tech capital. Great pay and weather, brutal traffic, and rents climbing every year.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Electronic City, Marathahalli, Begur", "factor": 0.76 },
+        { "id": "average", "name": "Mid", "examples": "HSR, Whitefield, BTM Layout", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Indiranagar, Koramangala, Jayanagar", "factor": 1.42 }
+      ],
+      "rent1bhk": 26000,
+      "costs": {
+        "utilities": 2800, "groceriesSolo": 6000, "mealOut": 400, "deliveryOrder": 460,
+        "publicTransportMonthly": 1600, "autoPerKm": 22, "cabPerKm": 18, "fuelPerLitre": 102,
+        "bikeMaintenanceMonthly": 650, "bikeMileage": 45,
+        "carMaintenanceMonthly": 3200, "carMileage": 12, "parkingMonthly": 2800,
+        "healthcareMonthly": 1900, "childcareMonthly": 20000, "schoolingMonthly": 16000,
+        "entertainment": 5500, "gym": 2300, "smokingPerPack": 380, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "hyderabad", "name": "Hyderabad", "state": "Telangana", "tier": 1,
+      "population": 10000000, "qualityOfLife": 76, "avgNetSalary": 58000,
+      "blurb": "Biryani, IT parks and the best rent-to-salary ratio among the big metros.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Kukatpally, LB Nagar, Uppal", "factor": 0.75 },
+        { "id": "average", "name": "Mid", "examples": "Kondapur, Madhapur, Miyapur", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Gachibowli, Jubilee Hills, Banjara Hills", "factor": 1.4 }
+      ],
+      "rent1bhk": 20000,
+      "costs": {
+        "utilities": 3000, "groceriesSolo": 5200, "mealOut": 320, "deliveryOrder": 380,
+        "publicTransportMonthly": 1500, "autoPerKm": 20, "cabPerKm": 17, "fuelPerLitre": 109,
+        "bikeMaintenanceMonthly": 600, "bikeMileage": 48,
+        "carMaintenanceMonthly": 2800, "carMileage": 14, "parkingMonthly": 1800,
+        "healthcareMonthly": 1700, "childcareMonthly": 15000, "schoolingMonthly": 12000,
+        "entertainment": 4000, "gym": 1900, "smokingPerPack": 360, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "chennai", "name": "Chennai", "state": "Tamil Nadu", "tier": 1,
+      "population": 11000000, "qualityOfLife": 74, "avgNetSalary": 52000,
+      "blurb": "Filter coffee, beaches and a strong auto and IT base, with grounded living costs.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Tambaram, Porur, Pallikaranai", "factor": 0.76 },
+        { "id": "average", "name": "Mid", "examples": "Velachery, OMR, Ambattur", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Adyar, Anna Nagar, Nungambakkam", "factor": 1.4 }
+      ],
+      "rent1bhk": 19000,
+      "costs": {
+        "utilities": 3200, "groceriesSolo": 5200, "mealOut": 320, "deliveryOrder": 380,
+        "publicTransportMonthly": 1300, "autoPerKm": 22, "cabPerKm": 18, "fuelPerLitre": 102,
+        "bikeMaintenanceMonthly": 600, "bikeMileage": 48,
+        "carMaintenanceMonthly": 2800, "carMileage": 14, "parkingMonthly": 1800,
+        "healthcareMonthly": 1700, "childcareMonthly": 14000, "schoolingMonthly": 11000,
+        "entertainment": 3800, "gym": 1700, "smokingPerPack": 380, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "pune", "name": "Pune", "state": "Maharashtra", "tier": 1,
+      "population": 7400000, "qualityOfLife": 78, "avgNetSalary": 55000,
+      "blurb": "Mumbai's calmer cousin. Students, IT and pleasant weather, at noticeably lower costs.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Wakad, Hadapsar, Wagholi", "factor": 0.77 },
+        { "id": "average", "name": "Mid", "examples": "Hinjewadi, Kharadi, Baner", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Koregaon Park, Viman Nagar, Kalyani Nagar", "factor": 1.42 }
+      ],
+      "rent1bhk": 20000,
+      "costs": {
+        "utilities": 2800, "groceriesSolo": 5500, "mealOut": 350, "deliveryOrder": 410,
+        "publicTransportMonthly": 1200, "autoPerKm": 22, "cabPerKm": 18, "fuelPerLitre": 108,
+        "bikeMaintenanceMonthly": 600, "bikeMileage": 46,
+        "carMaintenanceMonthly": 3000, "carMileage": 13, "parkingMonthly": 2200,
+        "healthcareMonthly": 1800, "childcareMonthly": 15000, "schoolingMonthly": 12000,
+        "entertainment": 4000, "gym": 1900, "smokingPerPack": 380, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "kolkata", "name": "Kolkata", "state": "West Bengal", "tier": 1,
+      "population": 15000000, "qualityOfLife": 71, "avgNetSalary": 45000,
+      "blurb": "Culture, food and conversation, at the most affordable cost of any big metro.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Behala, Garia, Howrah", "factor": 0.74 },
+        { "id": "average", "name": "Mid", "examples": "Salt Lake, New Town, Tollygunge", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Ballygunge, Park Street, Alipore", "factor": 1.4 }
+      ],
+      "rent1bhk": 15000,
+      "costs": {
+        "utilities": 2600, "groceriesSolo": 4800, "mealOut": 300, "deliveryOrder": 350,
+        "publicTransportMonthly": 900, "autoPerKm": 18, "cabPerKm": 16, "fuelPerLitre": 105,
+        "bikeMaintenanceMonthly": 550, "bikeMileage": 48,
+        "carMaintenanceMonthly": 2500, "carMileage": 14, "parkingMonthly": 1500,
+        "healthcareMonthly": 1600, "childcareMonthly": 12000, "schoolingMonthly": 9000,
+        "entertainment": 3500, "gym": 1500, "smokingPerPack": 360, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "ahmedabad", "name": "Ahmedabad", "state": "Gujarat", "tier": 2,
+      "population": 8400000, "qualityOfLife": 73, "avgNetSalary": 45000,
+      "blurb": "Business-minded, clean and easy on the wallet. Cheap fuel and value living.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Maninagar, Naranpura, Vastral", "factor": 0.76 },
+        { "id": "average", "name": "Mid", "examples": "Prahlad Nagar, Bodakdev, Chandkheda", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "SG Highway, Satellite, Thaltej", "factor": 1.38 }
+      ],
+      "rent1bhk": 14000,
+      "costs": {
+        "utilities": 3000, "groceriesSolo": 5000, "mealOut": 300, "deliveryOrder": 350,
+        "publicTransportMonthly": 1100, "autoPerKm": 20, "cabPerKm": 16, "fuelPerLitre": 95,
+        "bikeMaintenanceMonthly": 550, "bikeMileage": 50,
+        "carMaintenanceMonthly": 2600, "carMileage": 15, "parkingMonthly": 1500,
+        "healthcareMonthly": 1600, "childcareMonthly": 12000, "schoolingMonthly": 9000,
+        "entertainment": 3500, "gym": 1600, "smokingPerPack": 360, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "surat", "name": "Surat", "state": "Gujarat", "tier": 2,
+      "population": 7500000, "qualityOfLife": 72, "avgNetSalary": 42000,
+      "blurb": "The diamond and textile hub. Fast-growing, prosperous and among the most affordable big cities.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Varachha, Katargam, Punagam", "factor": 0.76 },
+        { "id": "average", "name": "Mid", "examples": "Adajan, Pal, Vesu", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Vesu, Piplod, City Light", "factor": 1.36 }
+      ],
+      "rent1bhk": 13000,
+      "costs": {
+        "utilities": 2800, "groceriesSolo": 4800, "mealOut": 280, "deliveryOrder": 330,
+        "publicTransportMonthly": 900, "autoPerKm": 18, "cabPerKm": 15, "fuelPerLitre": 95,
+        "bikeMaintenanceMonthly": 500, "bikeMileage": 50,
+        "carMaintenanceMonthly": 2400, "carMileage": 15, "parkingMonthly": 1200,
+        "healthcareMonthly": 1500, "childcareMonthly": 11000, "schoolingMonthly": 8000,
+        "entertainment": 3000, "gym": 1400, "smokingPerPack": 360, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "jaipur", "name": "Jaipur", "state": "Rajasthan", "tier": 2,
+      "population": 4000000, "qualityOfLife": 73, "avgNetSalary": 42000,
+      "blurb": "The Pink City. Heritage charm and a growing job market, with low living costs.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Mansarovar, Vidhyadhar Nagar, Jagatpura", "factor": 0.76 },
+        { "id": "average", "name": "Mid", "examples": "Vaishali Nagar, Malviya Nagar, Tonk Road", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "C-Scheme, Civil Lines, Bani Park", "factor": 1.4 }
+      ],
+      "rent1bhk": 13000,
+      "costs": {
+        "utilities": 2800, "groceriesSolo": 4800, "mealOut": 300, "deliveryOrder": 350,
+        "publicTransportMonthly": 1000, "autoPerKm": 20, "cabPerKm": 16, "fuelPerLitre": 105,
+        "bikeMaintenanceMonthly": 550, "bikeMileage": 48,
+        "carMaintenanceMonthly": 2500, "carMileage": 14, "parkingMonthly": 1200,
+        "healthcareMonthly": 1500, "childcareMonthly": 11000, "schoolingMonthly": 8000,
+        "entertainment": 3500, "gym": 1500, "smokingPerPack": 350, "emergencyFundMonths": 6
+      }
+    },
+    {
+      "id": "kochi", "name": "Kochi", "state": "Kerala", "tier": 2,
+      "population": 2300000, "qualityOfLife": 80, "avgNetSalary": 45000,
+      "blurb": "Kerala's commercial heart. Backwaters, high quality of life and a rising IT scene.",
+      "areas": [
+        { "id": "budget", "name": "Budget", "examples": "Aluva, Tripunithura, Kakkanad outskirts", "factor": 0.77 },
+        { "id": "average", "name": "Mid", "examples": "Kakkanad, Edappally, Vyttila", "factor": 1.0 },
+        { "id": "premium", "name": "Premium", "examples": "Marine Drive, Panampilly Nagar, Kadavanthra", "factor": 1.4 }
+      ],
+      "rent1bhk": 15000,
+      "costs": {
+        "utilities": 2800, "groceriesSolo": 5200, "mealOut": 320, "deliveryOrder": 370,
+        "publicTransportMonthly": 1200, "autoPerKm": 22, "cabPerKm": 18, "fuelPerLitre": 107,
+        "bikeMaintenanceMonthly": 550, "bikeMileage": 48,
+        "carMaintenanceMonthly": 2600, "carMileage": 14, "parkingMonthly": 1500,
+        "healthcareMonthly": 1700, "childcareMonthly": 13000, "schoolingMonthly": 10000,
+        "entertainment": 3500, "gym": 1600, "smokingPerPack": 370, "emergencyFundMonths": 6
+      }
+    }
+  ]
+}

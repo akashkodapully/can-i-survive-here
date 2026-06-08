@@ -15,7 +15,7 @@ interface MetricCardProps {
 
 const TONE: Record<string, string> = {
   default: "text-foreground",
-  good: "text-emerald-400",
+  good: "text-cyan-300",
   warning: "text-amber-400",
   danger: "text-red-400",
 };

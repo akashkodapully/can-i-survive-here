@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { SimulationInput } from "@/lib/types";
+import { getCity, estimateRent } from "@/lib/data/cities";
 
 export const DEFAULT_INPUT: SimulationInput = {
   monthlyInHand: 60000,
@@ -11,10 +12,10 @@ export const DEFAULT_INPUT: SimulationInput = {
   commissionsMonthly: 0,
   freelanceMonthly: 0,
   expectedRaisePct: 8,
-  cityId: "bangalore",
-  localityId: "hsr",
+  cityId: "bengaluru",
   housing: "shared_flat",
   flatmates: 1,
+  rent: 20000,
   transport: "metro",
   distance: "5to10",
   cooking: "sometimes",
@@ -84,12 +85,18 @@ export const useSimStore = create<SimState>()(
     }),
     {
       name: "cish-sim-v1",
-      version: 2,
-      // Backfill any newly-added input fields onto older persisted state.
+      version: 4,
+      // Backfill new fields, reset to a valid city if an old/removed one is stored,
+      // and seed `rent` from the city estimate if it's missing (area was removed).
       migrate: (persisted: unknown) => {
         const state = persisted as Partial<SimState> | undefined;
         if (!state?.input) return state as SimState;
-        return { ...state, input: { ...DEFAULT_INPUT, ...state.input } } as SimState;
+        const merged = { ...DEFAULT_INPUT, ...state.input };
+        if (!getCity(merged.cityId)) merged.cityId = DEFAULT_INPUT.cityId;
+        if (!merged.rent || merged.rent <= 0) {
+          merged.rent = estimateRent(merged.cityId, merged.housing, merged.flatmates);
+        }
+        return { ...state, input: merged } as SimState;
       },
     },
   ),

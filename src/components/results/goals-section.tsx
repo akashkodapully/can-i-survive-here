@@ -40,7 +40,7 @@ export function GoalsSection({ goals, currency }: { goals: GoalProgress[]; curre
           <div className="flex shrink-0 items-center gap-1.5 text-sm">
             {g.feasible ? (
               g.monthsToReach !== null && g.monthsToReach < 24 ? (
-                <CheckCircle2 className="size-4 text-emerald-400" />
+                <CheckCircle2 className="size-4 text-cyan-400" />
               ) : (
                 <Clock className="size-4 text-amber-400" />
               )

@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Navbar } from "@/components/site/navbar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useSimStore, WIZARD_STEPS } from "@/lib/store";
 import { STEP_COMPONENTS } from "@/components/wizard/steps";
 import { simulate } from "@/lib/engine/simulate";
@@ -115,42 +116,86 @@ export default function SimulatePage() {
             </AnimatePresence>
           </Card>
 
-          {/* Live preview */}
+          {/* Live simulation panel */}
           <div className="hidden lg:block">
             <div className="sticky top-24 space-y-4">
-              <Card className="p-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Live estimate · {city?.name}
+              <Card className="overflow-hidden">
+                <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                    Live simulation
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span className="relative flex size-1.5">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-cyan-300 opacity-75" />
+                      <span className="relative inline-flex size-1.5 rounded-full bg-cyan-300" />
+                    </span>
+                    {city?.name}
+                  </span>
                 </div>
                 {preview && (
-                  <div className="mt-4 space-y-3">
-                    <PreviewRow label="Income (monthly)" value={formatMoney(preview.grossMonthlyIncome, preview.currency, { compact: true })} />
-                    <PreviewRow label="Expenses" value={formatMoney(preview.totalMonthlyExpenses, preview.currency, { compact: true })} />
-                    <div className="my-2 h-px bg-white/10" />
-                    <PreviewRow
-                      label="You'd save"
-                      value={formatMoney(preview.monthlySavings, preview.currency, { compact: true })}
-                      tone={preview.monthlySavings < 0 ? "danger" : "good"}
-                      big
+                  <div className="p-5">
+                    {/* Headline: monthly savings */}
+                    <div className="text-xs text-muted-foreground">Monthly savings</div>
+                    <AnimatedNumber
+                      value={preview.monthlySavings}
+                      format={(n) => formatMoney(n, preview.currency, { compact: true })}
+                      className={cn(
+                        "text-3xl font-bold tabular tracking-tight",
+                        preview.monthlySavings < 0 ? "text-red-400" : "text-cyan-300",
+                      )}
                     />
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="text-sm text-muted-foreground">Lifestyle score</span>
-                      <span
-                        className="rounded-full px-2.5 py-1 text-sm font-bold"
-                        style={{ backgroundColor: `${preview.lifestyle.band.color}1a`, color: preview.lifestyle.band.color }}
-                      >
-                        {preview.lifestyle.score}
-                      </span>
+
+                    <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
+                      <Mini label="Burn rate / mo">
+                        <AnimatedNumber
+                          value={preview.totalMonthlyExpenses}
+                          format={(n) => formatMoney(n, preview.currency, { compact: true })}
+                          className="text-base font-semibold tabular"
+                        />
+                      </Mini>
+                      <Mini label="Relocation score">
+                        <span style={{ color: preview.lifestyle.band.color }}>
+                          <AnimatedNumber value={preview.affordabilityScore} format={(n) => `${Math.round(n)}`} className="text-base font-semibold tabular" />
+                          <span className="text-xs text-muted-foreground">/100</span>
+                        </span>
+                      </Mini>
+                      <Mini label="Emergency fund">
+                        <span className="text-base font-semibold tabular">
+                          {preview.monthsToEmergencyFund == null ? (
+                            "—"
+                          ) : (
+                            <AnimatedNumber value={preview.monthsToEmergencyFund} format={(n) => `${Math.round(n)} mo`} />
+                          )}
+                        </span>
+                      </Mini>
+                      <Mini label="Necessities">
+                        <AnimatedNumber value={preview.necessitiesPct} format={(n) => `${Math.round(n)}%`} className="text-base font-semibold tabular" />
+                      </Mini>
+                    </div>
+
+                    {/* Financial health bar */}
+                    <div className="mt-5">
+                      <div className="mb-1.5 flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Financial health</span>
+                        <span className="font-semibold" style={{ color: verdictColor(preview.verdict.tone) }}>
+                          {preview.verdict.label}
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: verdictColor(preview.verdict.tone) }}
+                          animate={{ width: `${100 - preview.financialStressScore}%` }}
+                          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
               </Card>
-              <Card className="p-5">
-                <div className="text-xs leading-relaxed text-muted-foreground">
-                  This updates as you fill things in. You'll get the full breakdown, with charts and a
-                  10-year projection, at the end.
-                </div>
-              </Card>
+              <p className="px-1 text-xs leading-relaxed text-muted-foreground">
+                Updates as you go. The full breakdown, charts and 10-year projection come at the end.
+              </p>
             </div>
           </div>
         </div>
@@ -165,7 +210,7 @@ export default function SimulatePage() {
           <div className="flex-1 px-2">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
               <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-violet-500"
+                className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-sky-400"
                 animate={{ width: `${((step + 1) / WIZARD_STEPS.length) * 100}%` }}
                 transition={{ duration: 0.4 }}
               />
@@ -181,29 +226,24 @@ export default function SimulatePage() {
   );
 }
 
-function PreviewRow({
-  label,
-  value,
-  tone,
-  big,
-}: {
-  label: string;
-  value: string;
-  tone?: "good" | "danger";
-  big?: boolean;
-}) {
+function Mini({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          "font-semibold tabular",
-          big && "text-lg",
-          tone === "danger" ? "text-red-400" : tone === "good" ? "text-emerald-400" : "text-foreground",
-        )}
-      >
-        {value}
-      </span>
+    <div>
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-0.5">{children}</div>
     </div>
   );
+}
+
+function verdictColor(tone: string): string {
+  switch (tone) {
+    case "good":
+      return "#52E5FF";
+    case "ok":
+      return "#7BCBFF";
+    case "warning":
+      return "#f59e0b";
+    default:
+      return "#f87171";
+  }
 }

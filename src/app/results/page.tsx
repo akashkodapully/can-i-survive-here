@@ -21,6 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { ScoreGauge } from "@/components/ui/score-gauge";
 import { Progress } from "@/components/ui/progress";
 import { MetricCard } from "@/components/results/metric-card";
+import { FinancialHealth } from "@/components/results/financial-health";
+import { CityComparison } from "@/components/results/city-comparison";
 import { BurdenBars } from "@/components/results/burden-bars";
 import { InsightList } from "@/components/results/insight-list";
 import { ProjectionSection } from "@/components/results/projection-section";
@@ -31,7 +33,8 @@ import { CityMark } from "@/components/ui/city-mark";
 import { CATEGORY_META } from "@/components/charts/chart-theme";
 import { useSimStore } from "@/lib/store";
 import { simulate } from "@/lib/engine/simulate";
-import { getCity, getLocality } from "@/lib/data/cities";
+import { getCity } from "@/lib/data/cities";
+import { HOUSING_OPTIONS } from "@/lib/data/options";
 import { formatMoney } from "@/lib/currency";
 import type { ExpenseCategory } from "@/lib/types";
 
@@ -60,7 +63,7 @@ export default function ResultsPage() {
   }
 
   const city = getCity(input.cityId)!;
-  const locality = getLocality(input.cityId, input.localityId)!;
+  const housingLabel = HOUSING_OPTIONS.find((h) => h.id === input.housing)?.label ?? "";
   const savingsTone = result.monthlySavings < 0 ? "danger" : result.savingsRatePct >= 20 ? "good" : "warning";
 
   return (
@@ -72,10 +75,8 @@ export default function ResultsPage() {
           <div className="flex items-center gap-3.5">
             <CityMark id={city.id} name={city.name} size={48} className="rounded-2xl" />
             <div>
-              <div className="text-sm text-muted-foreground">Your simulation</div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                {locality.name}, {city.name}
-              </h1>
+              <div className="text-sm text-muted-foreground">Your simulation · {housingLabel}</div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{city.name}</h1>
             </div>
           </div>
           <div className="flex gap-2">
@@ -121,6 +122,9 @@ export default function ResultsPage() {
             </div>
           </div>
         </Card>
+
+        {/* The verdict + financial health — the headline answer */}
+        <FinancialHealth result={result} />
 
         {/* Key metrics */}
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -186,6 +190,9 @@ export default function ResultsPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* The same lifestyle priced in every city */}
+        <CityComparison result={result} />
 
         {/* Insights */}
         <Card className="mt-4">

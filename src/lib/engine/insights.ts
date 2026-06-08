@@ -1,12 +1,11 @@
-import type { City, Locality } from "@/lib/data/cities";
-import { ALCOHOL_BASE, HOUSING_RENT_MULTIPLIER, SMOKING_BASE } from "@/lib/data/costs";
+import type { City } from "@/lib/data/cities";
+import { ALCOHOL_BASE, SMOKING_PACKS } from "@/lib/data/costs";
 import type { Insight, SimulationInput } from "@/lib/types";
 import { type CurrencyCode, formatMoney } from "@/lib/currency";
 
 export interface InsightContext {
   input: SimulationInput;
   city: City;
-  locality: Locality;
   currency: CurrencyCode;
   gross: number;
   totalExpenses: number;
@@ -74,7 +73,7 @@ const RULES: Rule[] = [
       : null,
   (c) => {
     if (c.input.housing !== "1bhk") return null;
-    const sharedRent = Math.round(c.city.rent1bhkBase * c.locality.rentMultiplier * (1.55 / 2));
+    const sharedRent = Math.round(c.city.rent1bhk * (1.55 / 2));
     const saving = (c.rent - sharedRent) * 12;
     return saving > 12000
       ? {
@@ -82,9 +81,9 @@ const RULES: Rule[] = [
           severity: "info",
           category: "housing",
           title: "A shared flat could boost annual savings",
-          body: `Moving from a private 1BHK to a shared flat in ${c.locality.name} could save roughly ${f(
+          body: `Sharing a flat instead of renting a private 1BHK could save you roughly ${f(
             saving,
-          )} per year — without leaving the area you like.`,
+          )} a year in ${c.city.name}.`,
         }
       : null;
   },
@@ -100,7 +99,7 @@ const RULES: Rule[] = [
       : null,
   (c) => {
     if (c.input.housing !== "2bhk" || c.savingsRatePct >= 15) return null;
-    const oneBhk = Math.round(c.city.rent1bhkBase * c.locality.rentMultiplier * HOUSING_RENT_MULTIPLIER["1bhk"]);
+    const oneBhk = Math.round(c.city.rent1bhk);
     const saving = (c.rent - oneBhk) * 12;
     return {
       id: "housing-2bhk-downsize",
@@ -284,7 +283,7 @@ const RULES: Rule[] = [
       : null,
   (c) => {
     const alcohol = (ALCOHOL_BASE[c.input.alcohol ?? "none"] ?? 0) * (c.city.costIndex / 100);
-    const smoking = (SMOKING_BASE[c.input.smoking ?? "none"] ?? 0) * (0.92 + (c.city.costIndex / 100) * 0.08);
+    const smoking = (SMOKING_PACKS[c.input.smoking ?? "none"] ?? 0) * c.city.costs.smokingPerPack;
     const vices = Math.round(alcohol + smoking);
     if (vices < 3000) return null;
     return {

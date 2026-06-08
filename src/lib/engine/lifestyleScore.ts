@@ -5,8 +5,8 @@ export const SCORE_BANDS: ScoreBand[] = [
   { id: "emergency", label: "Financial Emergency", min: 0, max: 20, color: "#ef4444" },
   { id: "survival", label: "Bare Survival", min: 21, max: 40, color: "#f97316" },
   { id: "manageable", label: "Manageable", min: 41, max: 60, color: "#eab308" },
-  { id: "comfortable", label: "Comfortable", min: 61, max: 80, color: "#22c55e" },
-  { id: "thriving", label: "Thriving", min: 81, max: 100, color: "#10b981" },
+  { id: "comfortable", label: "Comfortable", min: 61, max: 80, color: "#7BCBFF" },
+  { id: "thriving", label: "Thriving", min: 81, max: 100, color: "#52E5FF" },
 ];
 
 export function bandFor(score: number): ScoreBand {

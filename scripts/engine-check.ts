@@ -1,4 +1,5 @@
 import { simulate } from "@/lib/engine/simulate";
+import { estimateRent } from "@/lib/data/cities";
 import { formatMoney } from "@/lib/currency";
 import type { SimulationInput } from "@/lib/types";
 
@@ -8,8 +9,8 @@ const base: SimulationInput = {
   commissionsMonthly: 0,
   freelanceMonthly: 0,
   expectedRaisePct: 8,
-  cityId: "bangalore",
-  localityId: "hsr",
+  cityId: "bengaluru",
+  rent: 20000,
   housing: "shared_flat",
   flatmates: 1,
   transport: "metro",
@@ -39,31 +40,29 @@ const base: SimulationInput = {
 
 const scenarios: { name: string; patch: Partial<SimulationInput> }[] = [
   {
-    name: "₹25k Mumbai 1BHK daily Swiggy cab",
-    patch: { monthlyInHand: 25000, cityId: "mumbai", localityId: "andheri", housing: "1bhk", transport: "cab", distance: "10to20", delivery: "addicted", eatingOut: "daily", alcohol: "heavy", smoking: "regular" },
+    name: "₹25k Mumbai 1BHK daily delivery cab",
+    patch: { monthlyInHand: 25000, cityId: "mumbai", housing: "1bhk", transport: "cab", distance: "10to20", delivery: "addicted", eatingOut: "daily", alcohol: "heavy", smoking: "regular" },
   },
-  { name: "₹40k Bangalore shared flat", patch: { monthlyInHand: 40000, cityId: "bangalore", localityId: "hsr", housing: "shared_flat" } },
-  { name: "₹100k Chennai shared flat", patch: { monthlyInHand: 100000, cityId: "chennai", localityId: "omr", housing: "shared_flat" } },
+  { name: "₹40k Bengaluru shared flat", patch: { monthlyInHand: 40000, cityId: "bengaluru", housing: "shared_flat" } },
+  { name: "₹1L Hyderabad 1BHK", patch: { monthlyInHand: 100000, cityId: "hyderabad", housing: "1bhk", transport: "bike" } },
   {
-    name: "₹40k Bangalore shared flat (frugal)",
-    patch: { monthlyInHand: 40000, cityId: "bangalore", localityId: "marathahalli", housing: "shared_flat", flatmates: 2, transport: "bus", cooking: "mostly", eatingOut: "rarely", delivery: "occasionally", social: "casual", shopping: "minimal", fitness: "budget_gym", travel: "never", streaming: ["spotify"] },
-  },
-  {
-    name: "$8k San Francisco 1BHK",
-    patch: { monthlyInHand: 8000, cityId: "san-francisco", localityId: "inner", housing: "1bhk", transport: "metro", distance: "5to10", delivery: "frequently", eatingOut: "weekly" },
+    name: "₹40k Bengaluru shared flat (frugal)",
+    patch: { monthlyInHand: 40000, cityId: "bengaluru", housing: "shared_flat", flatmates: 2, transport: "bus", cooking: "mostly", eatingOut: "rarely", delivery: "occasionally", social: "casual", shopping: "minimal", fitness: "budget_gym", travel: "never", streaming: ["spotify"] },
   },
   {
-    name: "£3.8k London shared flat",
-    patch: { monthlyInHand: 3800, cityId: "london", localityId: "inner", housing: "shared_flat", flatmates: 1, transport: "metro", distance: "5to10" },
+    name: "₹35k Kochi 1BHK budget area",
+    patch: { monthlyInHand: 35000, cityId: "kochi", housing: "1bhk", transport: "bike", distance: "5to10" },
   },
   {
-    name: "AED 18k Dubai 1BHK (tax-free)",
-    patch: { monthlyInHand: 18000, cityId: "dubai", localityId: "inner", housing: "1bhk", transport: "car", distance: "10to20" },
+    name: "₹55k Pune premium 1BHK car",
+    patch: { monthlyInHand: 55000, cityId: "pune", housing: "1bhk", transport: "car", distance: "10to20", social: "active" },
   },
 ];
 
 for (const s of scenarios) {
-  const r = simulate({ ...base, ...s.patch });
+  const merged = { ...base, ...s.patch };
+  merged.rent = estimateRent(merged.cityId, merged.housing, merged.flatmates);
+  const r = simulate(merged);
   const m = (n: number) => formatMoney(n, r.currency, { compact: true });
   const nw = r.projections[r.projections.length - 1]!.netWorth;
   console.log("\n=== " + s.name + " ===");

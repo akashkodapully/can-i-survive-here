@@ -4,32 +4,32 @@
 
 @layer base {
   :root {
-    /* Premium dark theme — default */
-    --background: 222 47% 5%;
-    --foreground: 210 40% 98%;
+    /* Midnight-blue cinematic theme */
+    --background: 218 60% 8%; /* #081120 */
+    --foreground: 216 100% 98%; /* #F5F9FF */
 
-    --card: 222 40% 8%;
-    --card-foreground: 210 40% 98%;
+    --card: 214 49% 15%; /* #132238 surface */
+    --card-foreground: 216 100% 98%;
 
-    --primary: 158 84% 52%;
-    --primary-foreground: 222 47% 6%;
+    --primary: 189 100% 66%; /* #52E5FF electric cyan */
+    --primary-foreground: 213 64% 9%;
 
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 217 48% 18%; /* #182A45 elevated */
+    --secondary-foreground: 216 100% 98%;
 
-    --muted: 217 33% 12%;
-    --muted-foreground: 215 20% 60%;
+    --muted: 214 42% 16%;
+    --muted-foreground: 210 26% 66%;
 
-    --accent: 250 84% 65%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 206 100% 74%; /* #7BCBFF sky blue */
+    --accent-foreground: 213 64% 9%;
 
-    --success: 158 84% 52%;
+    --success: 189 100% 66%;
     --warning: 38 92% 58%;
-    --danger: 0 84% 62%;
+    --danger: 0 84% 64%;
 
-    --border: 217 33% 16%;
-    --input: 217 33% 16%;
-    --ring: 158 84% 52%;
+    --border: 214 40% 24%;
+    --input: 214 40% 24%;
+    --ring: 189 100% 66%;
 
     --radius: 0.9rem;
 
@@ -48,9 +48,11 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    /* Deep navy with a soft cyan aurora from the top. */
+    background-color: #081120;
     background-image:
-      radial-gradient(60% 50% at 50% -10%, hsl(250 84% 30% / 0.25), transparent 60%),
-      radial-gradient(40% 40% at 100% 0%, hsl(158 84% 30% / 0.12), transparent 60%);
+      radial-gradient(75% 45% at 50% -15%, hsl(195 90% 40% / 0.12), transparent 60%),
+      radial-gradient(50% 40% at 85% 5%, hsl(206 100% 60% / 0.06), transparent 55%);
     background-attachment: fixed;
   }
 
@@ -75,28 +77,37 @@
 }
 
 @layer components {
+  /* Elevated navy surfaces — hairline border, soft shadow, no heavy blur. */
   .glass {
-    @apply border border-white/10 bg-white/[0.03] backdrop-blur-xl;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-      0 8px 40px -12px rgba(0, 0, 0, 0.5);
+    @apply rounded-2xl border border-white/[0.08] bg-[#132238];
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
   }
 
   .glass-strong {
-    @apply border border-white/10 bg-white/[0.06] backdrop-blur-2xl;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
-      0 24px 70px -20px rgba(0, 0, 0, 0.6);
+    @apply rounded-2xl border border-white/[0.1] bg-[#182A45];
+    box-shadow: 0 16px 50px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* Card lift on hover — premium, subtle. */
+  .card-hover {
+    @apply transition-all duration-300;
+  }
+  .card-hover:hover {
+    @apply border-white/[0.14] bg-[#162842];
+    transform: translateY(-2px);
+    box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px hsl(189 100% 66% / 0.06);
   }
 
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white to-white/50 bg-clip-text text-transparent;
+    @apply text-white;
   }
 
+  /* Cyan → sky accent text (single family). */
   .text-gradient-brand {
-    @apply bg-gradient-to-r from-emerald-300 via-emerald-400 to-violet-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-[#7BCBFF] to-[#52E5FF] bg-clip-text text-transparent;
   }
 
+  /* Subtle accent hairline (used sparingly on hero/CTA). */
   .gradient-border {
     position: relative;
     background-clip: padding-box;
@@ -107,7 +118,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(135deg, hsl(158 84% 52% / 0.6), hsl(250 84% 65% / 0.4), transparent);
+    background: linear-gradient(180deg, hsl(189 100% 66% / 0.4), transparent 70%);
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
@@ -118,6 +129,36 @@
 
   .focus-ring {
     @apply outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+}
+
+@keyframes rw-dash {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+@keyframes rw-pulse-node {
+  0%, 100% {
+    opacity: 0.5;
+    r: 4;
+  }
+  50% {
+    opacity: 1;
+    r: 5.5;
+  }
+}
+@keyframes rw-drift {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-26px);
+    opacity: 0;
   }
 }
 

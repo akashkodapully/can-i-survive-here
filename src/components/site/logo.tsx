@@ -8,13 +8,13 @@ export function LogoMark({ size = 32, className }: { size?: number; className?: 
   return (
     <span
       className={cn(
-        "relative inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-violet-500",
+        "relative inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300 to-sky-400",
         className,
       )}
       style={{
         width: size,
         height: size,
-        boxShadow: "0 8px 24px -10px rgba(124,58,237,0.7), inset 0 1px 0 0 rgba(255,255,255,0.25)",
+        boxShadow: "0 6px 18px -8px rgba(82,229,255,0.55), inset 0 1px 0 0 rgba(255,255,255,0.25)",
       }}
       aria-hidden
     >
