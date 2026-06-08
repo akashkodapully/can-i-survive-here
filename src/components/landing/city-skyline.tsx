@@ -59,7 +59,7 @@ function buildSkyline(): { buildings: Building[]; lights: Light[] } {
 
 const { buildings, lights } = buildSkyline();
 
-export function CitySkyline({ className }: { className?: string }) {
+export function CitySkyline({ className, accent = "#52E5FF" }: { className?: string; accent?: string }) {
   return (
     <div className={className} aria-hidden>
       <svg
@@ -76,7 +76,7 @@ export function CitySkyline({ className }: { className?: string }) {
         {buildings.map((b, i) => (
           <g key={i}>
             <rect x={b.x} y={VB_H - b.h} width={b.w} height={b.h} fill="url(#bld)" />
-            <rect x={b.x} y={VB_H - b.h} width={b.w} height={1.5} fill="hsl(195 95% 62% / 0.16)" />
+            <rect x={b.x} y={VB_H - b.h} width={b.w} height={1.5} fill={accent} opacity={0.2} />
             {b.antenna && (
               <rect x={b.x + b.w / 2 - 1} y={VB_H - b.h - 16} width={2} height={16} fill="#11161d" />
             )}
@@ -92,7 +92,8 @@ export function CitySkyline({ className }: { className?: string }) {
             rx={0.5}
             className="animate-pulse"
             style={{ animationDelay: `${l.delay}ms`, animationDuration: "4.5s" }}
-            fill={l.warm ? "hsl(38 90% 64% / 0.45)" : "hsl(189 100% 68% / 0.5)"}
+            fill={l.warm ? "#F5B544" : accent}
+            fillOpacity={l.warm ? 0.45 : 0.55}
           />
         ))}
       </svg>

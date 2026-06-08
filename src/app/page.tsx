@@ -12,9 +12,9 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/landing/hero";
 import { LiveTeaser } from "@/components/landing/live-teaser";
+import { CityShowcase } from "@/components/landing/city-showcase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CityMark } from "@/components/ui/city-mark";
 import { SCORE_BANDS } from "@/lib/engine/lifestyleScore";
 import { CITIES } from "@/lib/data/cities";
 
@@ -49,18 +49,6 @@ const FEATURES = [
     title: "Goals with a timeline",
     body: "Tell us what you're saving for, a bike, a car, a house, and we'll estimate when it becomes affordable.",
   },
-];
-
-const FEATURED_CITY_IDS = [
-  "mumbai",
-  "delhi",
-  "bengaluru",
-  "hyderabad",
-  "pune",
-  "chennai",
-  "kolkata",
-  "ahmedabad",
-  "jaipur",
 ];
 
 export default function HomePage() {
@@ -121,42 +109,23 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Cities */}
+        {/* Interactive city showcase */}
         <section className="mx-auto mt-28 max-w-6xl px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{CITIES.length} cities, covered</h2>
-              <p className="mt-3 max-w-lg text-muted-foreground">
-                Each one has its own rents, prices and typical salaries. Mumbai and Kochi are scored
-                the same way, so you can compare them honestly.
-              </p>
-            </div>
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Every city, its own <span className="text-gradient-brand">character</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Pick a city to see what it&apos;s like to live there — the feel, the salaries, the rents.
+            </p>
+          </div>
+          <CityShowcase />
+          <div className="mt-8 text-center">
             <Link href="/explore">
               <Button variant="outline">
-                Explore all cities <ArrowRight className="size-4" />
+                Explore all {CITIES.length} cities <ArrowRight className="size-4" />
               </Button>
             </Link>
-          </div>
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_CITY_IDS.map((id) => CITIES.find((c) => c.id === id)).map((c) =>
-              c ? (
-                <Link key={c.id} href={`/cities/${c.id}`}>
-                  <Card className="group flex items-center gap-4 p-5 card-hover">
-                    <CityMark id={c.id} name={c.name} size={44} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">{c.name}</span>
-                        <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                          {c.currency}
-                        </span>
-                      </div>
-                      <p className="truncate text-xs text-muted-foreground">{c.blurb}</p>
-                    </div>
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
-                  </Card>
-                </Link>
-              ) : null,
-            )}
           </div>
         </section>
 
