@@ -39,21 +39,47 @@ const ROUTES: [string, string][] = [
   ["mumbai", "hyderabad"],
 ];
 
-/* Rough India silhouette (lat, long), low-opacity backdrop. */
+/**
+ * India outline (lat, long), traced clockwise from the northwest. It includes
+ * the full sovereign territory — all of Jammu & Kashmir and Ladakh in the north
+ * and Arunachal Pradesh in the northeast — drawn as one continuous, solid
+ * border (never dotted/"disputed"), per the official depiction of India.
+ */
 const OUTLINE: [number, number][] = [
-  [34, 74], [32.5, 78.5], [28, 80], [27.5, 88.5], [22, 89.5], [21, 87],
-  [19.5, 85], [16, 82], [13.5, 80.5], [9, 77.6], [8, 77], [11, 75.2],
-  [15, 74], [19, 72.7], [21.5, 72], [22.8, 69], [23.6, 68.3], [25.5, 71],
-  [28, 70.8], [30.5, 74], [32.5, 74.5], [34, 74],
+  // North-west and the J&K / Ladakh salient (full northern extent)
+  [32.3, 74.2], [33.6, 74.0], [34.6, 73.9], [35.5, 74.3], [36.9, 74.6],
+  [36.5, 76.2], [35.5, 77.8], [35.4, 78.9], [35.3, 79.9], [34.2, 78.8],
+  // Himalayan border (Himachal, Uttarakhand) and along Nepal
+  [32.6, 79.3], [31.3, 79.0], [30.4, 80.9], [28.8, 80.4], [28.0, 84.0],
+  [26.9, 88.1], [27.1, 88.3], [27.3, 88.9],
+  // South of Bhutan and into Arunachal Pradesh (full north-east extent)
+  [27.0, 92.0], [27.7, 92.4], [28.5, 94.0], [29.3, 95.4], [28.7, 96.9],
+  [28.1, 97.4], [27.1, 97.1], [25.6, 95.6], [24.2, 94.4], [23.7, 93.3],
+  [22.2, 93.2],
+  // Around Bangladesh (Tripura, Meghalaya, West Bengal) — the eastern indent
+  [23.1, 91.4], [24.2, 91.9], [25.2, 90.1], [26.0, 89.9], [25.1, 88.5],
+  [23.9, 88.7], [22.6, 88.1], [21.6, 88.0],
+  // East coast going south to Kanyakumari
+  [20.3, 86.9], [17.7, 83.3], [15.9, 80.5], [13.1, 80.3], [11.0, 79.9],
+  [9.3, 79.2], [8.1, 77.5],
+  // West coast going north
+  [8.9, 76.6], [11.9, 75.2], [15.0, 74.0], [17.0, 73.3], [19.0, 72.7],
+  [21.0, 72.6], [20.9, 70.4], [22.3, 69.0], [23.0, 68.2], [24.3, 68.8],
+  [25.2, 70.6], [27.7, 71.0], [29.5, 73.9], [31.0, 74.6], [32.3, 74.2],
 ];
 
-const VB_W = 460;
-const VB_H = 540;
-const LAT = [6.5, 36] as const;
-const LON = [67.5, 90] as const;
+const VB_W = 480;
+const VB_H = 520;
+const LAT = [7, 37.5] as const;
+const LON = [67, 98] as const;
+
+/** Equirectangular projection, with longitude compressed by cos(mean lat) so
+ *  the country isn't stretched horizontally. */
+const LON_SCALE = Math.cos((22 * Math.PI) / 180);
 
 function project([lat, lon]: [number, number]): [number, number] {
-  const x = ((lon - LON[0]) / (LON[1] - LON[0])) * (VB_W - 60) + 30;
+  const lonSpan = (LON[1] - LON[0]) * LON_SCALE;
+  const x = (((lon - LON[0]) * LON_SCALE) / lonSpan) * (VB_W - 80) + 40;
   const y = ((LAT[1] - lat) / (LAT[1] - LAT[0])) * (VB_H - 60) + 30;
   return [x, y];
 }
@@ -93,19 +119,41 @@ export function IndiaMap({ selectedId, onSelect, className }: Props) {
   );
 
   return (
-    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className={className} role="img" aria-label="Map of major Indian cities">
-      {/* graticule */}
-      <g stroke="rgba(255,255,255,0.04)" strokeWidth={1}>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <line key={`v${i}`} x1={30 + (i * (VB_W - 60)) / 5} y1={20} x2={30 + (i * (VB_W - 60)) / 5} y2={VB_H - 20} />
+    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className={className} role="img" aria-label="Map of India showing major cities">
+      <defs>
+        <clipPath id="india-clip">
+          <path d={outlinePath} />
+        </clipPath>
+      </defs>
+
+      {/* India landmass fill + grid texture clipped to the country */}
+      <path d={outlinePath} fill="rgba(123,203,255,0.05)" />
+      <g clipPath="url(#india-clip)" stroke="rgba(123,203,255,0.06)" strokeWidth={1}>
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <line key={`v${i}`} x1={30 + (i * (VB_W - 60)) / 7} y1={10} x2={30 + (i * (VB_W - 60)) / 7} y2={VB_H - 10} />
         ))}
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <line key={`h${i}`} x1={20} y1={30 + (i * (VB_H - 60)) / 6} x2={VB_W - 20} y2={30 + (i * (VB_H - 60)) / 6} />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <line key={`h${i}`} x1={10} y1={20 + (i * (VB_H - 40)) / 7} x2={VB_W - 10} y2={20 + (i * (VB_H - 40)) / 7} />
         ))}
       </g>
 
-      {/* India outline */}
-      <path d={outlinePath} fill="rgba(123,203,255,0.025)" stroke="rgba(123,203,255,0.14)" strokeWidth={1} strokeDasharray="2 4" />
+      {/* India outline — solid, continuous border across the full territory */}
+      <path
+        d={outlinePath}
+        fill="none"
+        stroke="rgba(123,203,255,0.14)"
+        strokeWidth={5}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path
+        d={outlinePath}
+        fill="none"
+        stroke="rgba(160,220,255,0.78)"
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
 
       {/* routes */}
       <g fill="none">
