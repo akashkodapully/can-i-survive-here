@@ -9,7 +9,7 @@ import { cityIdentity } from "@/lib/data/city-identity";
 import { simulate } from "@/lib/engine/simulate";
 import { DEFAULT_INPUT } from "@/lib/store";
 import { bandFor } from "@/lib/engine/lifestyleScore";
-import { CitySkyline } from "@/components/landing/city-skyline";
+import { IndiaMap } from "@/components/landing/india-map";
 import { CityMark } from "@/components/ui/city-mark";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Card } from "@/components/ui/card";
@@ -60,40 +60,33 @@ export function CityShowcase() {
         })}
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        {/* Visual identity panel */}
-        <Card className="relative h-[300px] overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={cityId}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.99 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0"
-            >
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `radial-gradient(110% 80% at 20% 0%, ${identity.accent}22, transparent 60%)`,
-                }}
-              />
-              <CitySkyline
-                accent={identity.accent}
-                className="absolute inset-x-0 bottom-0 h-[62%] opacity-90 [mask-image:linear-gradient(to_top,black,transparent)]"
-              />
-              <div className="absolute inset-0 flex flex-col justify-between p-6">
-                <div className="flex items-center gap-3">
-                  <CityMark id={city.id} name={city.name} size={44} />
-                  <div>
-                    <div className="text-2xl font-bold tracking-tight">{city.name}</div>
-                    <div className="text-xs text-muted-foreground">{city.state}</div>
-                  </div>
-                </div>
-                <p className="max-w-sm text-[15px] leading-snug text-foreground/90">{identity.tagline}</p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+      <div className="mt-5 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+        {/* Interactive map panel */}
+        <Card className="relative overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0 transition-colors duration-500"
+            style={{ background: `radial-gradient(90% 70% at 30% 10%, ${identity.accent}18, transparent 60%)` }}
+          />
+          <IndiaMap selectedId={cityId} onSelect={setCityId} className="h-[400px] w-full" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0e1a2e] via-[#0e1a2e]/80 to-transparent p-5 pt-10">
+            <div className="flex items-center gap-3">
+              <CityMark id={city.id} name={city.name} size={36} />
+              <div className="text-lg font-bold tracking-tight">{city.name}</div>
+              <span className="text-xs text-muted-foreground">{city.state}</span>
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={cityId}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="mt-1.5 text-sm text-foreground/85"
+              >
+                {identity.tagline}
+              </motion.p>
+            </AnimatePresence>
+          </div>
         </Card>
 
         {/* Cost profile */}

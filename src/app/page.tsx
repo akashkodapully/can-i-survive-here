@@ -12,7 +12,7 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/landing/hero";
 import { LiveTeaser } from "@/components/landing/live-teaser";
-import { CityShowcase } from "@/components/landing/city-showcase";
+import { CityShowcaseLazy } from "@/components/landing/city-showcase-lazy";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SCORE_BANDS } from "@/lib/engine/lifestyleScore";
@@ -119,7 +119,7 @@ export default function HomePage() {
               Pick a city to see what it&apos;s like to live there — the feel, the salaries, the rents.
             </p>
           </div>
-          <CityShowcase />
+          <CityShowcaseLazy />
           <div className="mt-8 text-center">
             <Link href="/explore">
               <Button variant="outline">
