@@ -2,7 +2,7 @@
   "name": "relocatewise",
   "version": "0.1.0",
   "private": true,
-  "description": "RelocateWise — a brutally realistic life affordability simulator for 50+ global cities.",
+  "description": "RelocateWise — a cost-of-living and relocation simulator for India's 11 largest cities.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

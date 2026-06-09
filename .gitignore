@@ -3,13 +3,25 @@ node_modules
 out
 build
 .DS_Store
-*.pem
 npm-debug.log*
-.env
-.env*.local
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Environment variables — never commit real values
+.env
+.env.*
+!.env.example
+
+# Secrets, keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+gcp-*.json
+aws-credentials*
 
 # local tooling / editor config
 .claude/

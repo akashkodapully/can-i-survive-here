@@ -1,117 +1,120 @@
 # RelocateWise
 
-A cost-of-living and salary tool for people thinking about moving. You tell it
-your pay, the city, where you'd live and how you spend. It estimates where your
-money would go each month, how much you'd have left, and what that means for
-goals like an emergency fund or a house.
+A cost‑of‑living and relocation simulator for **India's 11 largest cities**. Enter your salary, pick a city, and describe how you live — RelocateWise estimates where your money goes each month, how much you can realistically save, and whether the move is financially sound.
 
-It covers 56 cities in 24 countries, and shows everything in the local currency.
+It's built to feel like a decision‑making tool rather than a calculator: every result comes with a plain‑English verdict, a financial‑health breakdown, and a side‑by‑side comparison of how the same lifestyle would play out in every other city.
 
-## What it does
+> **Cities covered:** Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Surat, Jaipur, Kochi.
 
-- **A monthly breakdown.** Rent, food, transport, lifestyle, family support and
-  debt, based on each city's own prices.
-- **A score out of 100.** A single number that weighs how much you can save, your
-  rent, any debt, how comfortable you'd be, and whether you could handle a
-  surprise bill.
-- **A short written read.** A plain-English summary of how your setup looks.
-- **A 10-year projection.** A rough estimate of how your savings and net worth
-  could grow, allowing for pay rises and inflation.
-- **Comparisons.** Put two job offers side by side, or check the same salary
-  across several cities.
-- **Goal timelines.** Pick what you're saving for and see when it becomes
-  affordable.
-- **City pages.** A short cost-of-living guide for each city, generated at build
-  time.
+## Features
+
+- **Monthly expense breakdown** — rent (your actual rent), utilities, food, transport, lifestyle, family support and debt, using each city's own 2026 price estimates.
+- **Affordability & financial‑stress scores** — a 0–100 affordability score plus a complementary stress score, derived from savings rate, housing burden, debt load and emergency‑fund reachability.
+- **A clear verdict** — *Comfortable*, *Tight but manageable*, *Financially risky*, or *Not recommended*, with a one‑line explanation and a recommended minimum income for the chosen lifestyle.
+- **10‑year projection** — estimated savings, investments and net worth over time, allowing for pay rises and inflation.
+- **City comparison** — the same lifestyle re‑priced across all 11 cities, ranked by monthly savings.
+- **Offer comparison** — put two job offers (different cities, salaries and housing) side by side and get a recommendation.
+- **Interactive India map** — an accurate, official‑boundary map with an affordability heatmap and animated routes; click a city to explore its profile.
+- **Goal timelines** — pick what you're saving for (emergency fund, car, house, MBA…) and see when it becomes affordable.
+- **Shareable result card** — export a polished PNG summary of your result.
+- **Per‑city guides** — statically generated cost‑of‑living pages for each city.
 
 ## Tech stack
 
-- Next.js 15 (App Router) and React 19, with TypeScript in strict mode
-- TailwindCSS 3 for styling
-- Framer Motion for animation
-- Recharts for the charts
-- Zustand (with persistence) for the wizard state
-- Zod for validating input
-- Supabase (optional) for saving and sharing results
-- html-to-image for exporting the share card
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 15 (App Router), React 19 |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS 3 |
+| Animation | Framer Motion |
+| Charts | Recharts |
+| State | Zustand (persisted) |
+| Validation | Zod |
+| Image export | html‑to‑image |
+| Persistence (optional) | Supabase |
 
 ## Getting started
 
-Needs Node 18.18 or newer (built and tested on Node 24).
+Requires **Node 18.18+** (developed on Node 24).
 
 ```bash
+git clone https://github.com/akashkodapully/relocatewise.git
+cd relocatewise
 npm install
 npm run dev          # http://localhost:3000
 ```
 
-Other scripts:
+### Scripts
 
 ```bash
-npm run build        # production build (runs the type check and generates pages)
+npm run dev          # start the dev server
+npm run build        # production build (type‑checks and pre‑renders pages)
 npm run start        # serve the production build
 npm run typecheck    # tsc --noEmit
-npm run engine:check # run the engine against a few benchmark scenarios
+npm run lint         # next lint
+npm run engine:check # run the calculation engine against benchmark scenarios
 ```
 
-### Supabase (optional)
+## Environment setup
 
-The tool runs entirely in the browser and works with no backend. If you want to
-save results and share links, copy `.env.example` to `.env.local`, add your
-Supabase URL and anon key, and run `supabase/schema.sql` in your project.
+The app is **fully client‑side and runs with no backend or environment variables.**
 
-## How it's organised
+Supabase is optional — it only powers saving and sharing results. To enable it:
+
+```bash
+cp .env.example .env.local
+```
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+Then run `supabase/schema.sql` in your Supabase project. These are public, RLS‑protected keys; no server‑side secret key is required. **Never commit a real `.env.local`** — only `.env.example` is tracked.
+
+## Project structure
 
 ```
 src/
-  app/                  App Router pages
-    page.tsx            Landing page
-    simulate/           The step-by-step wizard
-    results/            Results dashboard
-    compare/            Offer and city comparison
-    explore/            Searchable list of cities
-    cities/             City guides (index and per-city)
+  app/                App Router routes
+    page.tsx          Landing page (hero, interactive map, city showcase)
+    simulate/         Multi-step wizard with a live simulation panel
+    results/          Verdict-led results dashboard
+    compare/          Offer and city comparison
+    explore/          Searchable, sortable city list
+    cities/           Per-city guides (index + [city])
   components/
-    ui/                 Buttons, cards, the score gauge, the city monogram, etc.
-    site/               Navbar, footer, logo
-    landing/            Hero and the live teaser
-    wizard/             The wizard steps
-    results/            Metric cards, expense bars, insights, share card
-    charts/             Recharts wrappers
+    ui/               Primitives (button, card, gauge, slider, inputs…)
+    site/             Navbar, footer, logo
+    landing/          Hero, India map, city showcase, skyline
+    wizard/           Wizard steps and option grids
+    results/          Verdict, metrics, breakdown, comparison, share card
+    charts/           Recharts wrappers
+  data/
+    cities.json       Structured per-city cost dataset (transparent assumptions)
   lib/
-    types.ts            Zod schema and the shared types
-    currency.ts         Currencies and conversion
-    store.ts            Wizard state
-    data/               Cities, cost coefficients and option labels
-    engine/             The calculation code (no React, no side effects)
-    supabase/           Optional client
+    engine/           Calculation logic — pure, framework-free, fully testable
+    data/             Typed data loaders and option metadata
+    store.ts          Wizard state (Zustand)
+    types.ts          Zod schema and shared types
+    currency.ts       Currency formatting and conversion
+    supabase/         Optional client
 ```
 
-The calculation code lives in `src/lib/engine`. It has no React and no side
-effects, so it runs the same way on the server (for the city pages), in the
-browser, and in `npm run engine:check`.
+**The calculation engine (`src/lib/engine`) is deliberately decoupled** — no React, no side effects — so it runs identically on the server (for static city pages), in the browser, and in the benchmark script (`npm run engine:check`). All figures are computed in a single base unit and formatted at the display edge.
 
-Everything is calculated in a base unit (the rupee) so the figures stay
-consistent across cities, then converted to each city's currency only when shown
-on screen. Each city has its own cost indexes for rent, food, transport and the
-rest, normalised so that Bangalore sits at 100.
+City data lives in `src/data/cities.json` with documented assumptions, so prices can be updated without touching application code.
 
-## Benchmarks
+## Deployment
 
-`npm run engine:check` runs a few set scenarios. A sample of the output:
+Optimised for **Vercel** (the app is fully static / SSG — no server runtime required):
 
-| Scenario | Score |
-| --- | --- |
-| Mumbai, ₹25k, solo 1BHK, eating out daily, cabs | 14 (Financial Emergency) |
-| Bangalore, ₹40k, shared flat, careful spending | 80 (Comfortable) |
-| San Francisco, $8k, 1BHK | 83 (Thriving) |
+1. Push to a Git provider and import the repo on Vercel.
+2. Framework preset auto‑detects Next.js; no build configuration needed.
+3. (Optional) add the two `NEXT_PUBLIC_SUPABASE_*` variables to enable persistence.
 
-The figures are estimates, not financial advice.
+It can also be self‑hosted with `npm run build && npm run start`, or exported as a fully static site.
 
-## Notes for extending it
+## Disclaimer
 
-- City data is plain TypeScript. The `city_stats` table and a Supabase function
-  let you adjust cost indexes without redeploying.
-- Because the engine is separate from the UI, it can move behind an API or into
-  an edge function without changes.
-- The `simulations` table stores the headline numbers so share images and any
-  aggregate stats can be generated quickly.
+All figures are estimates based on 2026 cost models and are intended as a realistic starting point, **not financial advice**.

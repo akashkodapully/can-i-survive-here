@@ -1,5 +1,5 @@
 -- ===========================================================================
---  Can I Survive Here? — Supabase schema
+--  RelocateWise — Supabase schema
 --  The app runs fully client-side; this schema powers optional persistence:
 --  saved simulations, shareable permalinks, and aggregate (anonymous) trends.
 -- ===========================================================================
@@ -16,7 +16,7 @@ create table if not exists public.simulations (
 
   -- denormalised headline metrics for fast share-card + listing rendering
   city_id       text not null,
-  locality_id   text not null,
+  housing       text not null,
   monthly_in_hand integer not null,
   lifestyle_score smallint not null check (lifestyle_score between 0 and 100),
   savings_rate    numeric(5,2) not null,

@@ -508,7 +508,7 @@ const RULES: Rule[] = [
           severity: "positive",
           category: "general",
           title: `${c.city.name}'s lower costs are working for you`,
-          body: `Tier-2 cities let the same salary stretch much further. You're capturing that advantage — a comparable lifestyle in Mumbai or Bangalore would save far less.`,
+          body: `Tier-2 cities let the same salary stretch much further. You're capturing that advantage — a comparable lifestyle in Mumbai or Bengaluru would save far less.`,
         }
       : null,
   (c) =>
