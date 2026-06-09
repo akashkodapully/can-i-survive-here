@@ -46,26 +46,37 @@ const ROUTES: [string, string][] = [
  * border (never dotted/"disputed"), per the official depiction of India.
  */
 const OUTLINE: [number, number][] = [
-  // North-west and the J&K / Ladakh salient (full northern extent)
-  [32.3, 74.2], [33.6, 74.0], [34.6, 73.9], [35.5, 74.3], [36.9, 74.6],
-  [36.5, 76.2], [35.5, 77.8], [35.4, 78.9], [35.3, 79.9], [34.2, 78.8],
-  // Himalayan border (Himachal, Uttarakhand) and along Nepal
-  [32.6, 79.3], [31.3, 79.0], [30.4, 80.9], [28.8, 80.4], [28.0, 84.0],
-  [26.9, 88.1], [27.1, 88.3], [27.3, 88.9],
-  // South of Bhutan and into Arunachal Pradesh (full north-east extent)
-  [27.0, 92.0], [27.7, 92.4], [28.5, 94.0], [29.3, 95.4], [28.7, 96.9],
-  [28.1, 97.4], [27.1, 97.1], [25.6, 95.6], [24.2, 94.4], [23.7, 93.3],
-  [22.2, 93.2],
-  // Around Bangladesh (Tripura, Meghalaya, West Bengal) — the eastern indent
-  [23.1, 91.4], [24.2, 91.9], [25.2, 90.1], [26.0, 89.9], [25.1, 88.5],
-  [23.9, 88.7], [22.6, 88.1], [21.6, 88.0],
-  // East coast going south to Kanyakumari
-  [20.3, 86.9], [17.7, 83.3], [15.9, 80.5], [13.1, 80.3], [11.0, 79.9],
-  [9.3, 79.2], [8.1, 77.5],
-  // West coast going north
-  [8.9, 76.6], [11.9, 75.2], [15.0, 74.0], [17.0, 73.3], [19.0, 72.7],
-  [21.0, 72.6], [20.9, 70.4], [22.3, 69.0], [23.0, 68.2], [24.3, 68.8],
-  [25.2, 70.6], [27.7, 71.0], [29.5, 73.9], [31.0, 74.6], [32.3, 74.2],
+  // North-west: Jammu & Kashmir (Pakistan border) up to the Karakoram
+  [32.0, 74.6], [32.8, 74.3], [33.5, 74.1], [34.1, 73.8], [34.8, 74.2],
+  [35.4, 75.0], [36.0, 74.8], [36.9, 76.0],
+  // Ladakh / Siachen and the Aksai Chin salient (full eastern extent)
+  [35.8, 77.8], [35.5, 78.6], [35.2, 79.6], [34.3, 78.9], [33.5, 79.0],
+  // Himalayan arc — Himachal, Uttarakhand, tucking under Nepal
+  [32.5, 79.3], [31.5, 79.0], [30.7, 80.2], [30.0, 81.0], [28.6, 80.4],
+  [27.9, 83.5], [27.3, 86.0], [26.5, 88.0],
+  // Sikkim and south of Bhutan into Arunachal Pradesh
+  [27.1, 88.2], [27.3, 88.9], [26.8, 89.5], [26.9, 91.5], [27.0, 92.0],
+  [27.7, 92.4], [28.3, 93.6], [28.9, 94.7], [29.3, 95.6], [29.0, 96.5],
+  [28.5, 97.0], [28.0, 97.4],
+  // Myanmar border (Nagaland, Manipur, Mizoram)
+  [27.2, 97.0], [26.4, 95.4], [25.4, 95.1], [24.4, 94.2], [23.4, 93.3],
+  [22.2, 93.1],
+  // Around Bangladesh — Tripura, Meghalaya, West Bengal (eastern indent)
+  [23.0, 91.4], [24.0, 91.6], [24.7, 91.9], [25.2, 90.5], [25.9, 89.9],
+  [26.2, 89.8], [25.5, 88.5], [24.5, 88.7], [23.5, 88.2], [22.5, 88.0],
+  // East coast down to Kanyakumari (southern tip)
+  [21.5, 87.5], [20.5, 86.9], [19.0, 84.8], [17.7, 83.3], [16.0, 80.6],
+  [14.5, 80.2], [13.1, 80.3], [11.5, 79.8], [10.3, 79.8], [9.3, 79.2],
+  [8.4, 78.1], [8.08, 77.55],
+  // West coast up through Kerala, Karnataka, Goa, Maharashtra
+  [8.5, 76.9], [9.5, 76.5], [11.0, 75.6], [12.8, 74.9], [14.5, 74.2],
+  [15.7, 73.7], [17.0, 73.2], [18.5, 72.8], [19.1, 72.7], [20.0, 72.7],
+  // Gujarat — Gulf of Khambhat, the Kathiawar peninsula and Kutch
+  [21.0, 72.6], [20.9, 71.5], [20.8, 70.4], [21.5, 70.0], [22.3, 69.1],
+  [22.6, 69.7], [23.2, 68.8], [23.0, 68.2], [23.8, 68.4], [24.3, 68.8],
+  // Rajasthan and Punjab along the Pakistan border, back to the start
+  [25.2, 70.6], [26.7, 70.6], [27.8, 71.0], [28.0, 72.3], [29.5, 73.8],
+  [30.5, 74.5], [31.5, 74.6], [32.0, 74.6],
 ];
 
 const VB_W = 480;
@@ -90,6 +101,22 @@ function heatColor(score: number): string {
   if (score >= 38) return "#F5B544";
   return "#FF6B6B";
 }
+
+/* Per-city label placement to avoid overlaps in the dense west/south. */
+type Anchor = "start" | "middle" | "end";
+const LABEL_OFFSET: Record<string, { dx: number; dy: number; anchor: Anchor }> = {
+  delhi: { dx: 0, dy: -10, anchor: "middle" },
+  jaipur: { dx: -8, dy: 0, anchor: "end" },
+  ahmedabad: { dx: -9, dy: -1, anchor: "end" },
+  surat: { dx: -9, dy: 3, anchor: "end" },
+  mumbai: { dx: -9, dy: 0, anchor: "end" },
+  pune: { dx: 9, dy: 5, anchor: "start" },
+  hyderabad: { dx: 10, dy: 3, anchor: "start" },
+  bengaluru: { dx: -8, dy: 6, anchor: "end" },
+  chennai: { dx: 9, dy: 6, anchor: "start" },
+  kochi: { dx: 0, dy: 14, anchor: "middle" },
+  kolkata: { dx: 9, dy: 0, anchor: "start" },
+};
 
 interface Props {
   selectedId: string;
@@ -203,17 +230,26 @@ export function IndiaMap({ selectedId, onSelect, className }: Props) {
             )}
             <circle r={selected ? 6 : 4} fill={color} opacity={selected ? 1 : 0.85} />
             <circle r={selected ? 6 : 4} fill="none" stroke="#081120" strokeWidth={1.5} />
-            <text
-              x={0}
-              y={selected ? -16 : -9}
-              textAnchor="middle"
-              className="pointer-events-none select-none"
-              fontSize={selected ? 13 : 10}
-              fontWeight={selected ? 700 : 500}
-              fill={selected ? "#F5F9FF" : "rgba(245,249,255,0.55)"}
-            >
-              {c.name}
-            </text>
+            {(() => {
+              const o = LABEL_OFFSET[c.id] ?? { dx: 0, dy: -9, anchor: "middle" as Anchor };
+              return (
+                <text
+                  x={o.dx}
+                  y={selected ? o.dy - 6 : o.dy}
+                  textAnchor={o.anchor}
+                  className="pointer-events-none select-none"
+                  fontSize={selected ? 13 : 9.5}
+                  fontWeight={selected ? 700 : 500}
+                  fill={selected ? "#F5F9FF" : "rgba(245,249,255,0.6)"}
+                  paintOrder="stroke"
+                  stroke="#0b1626"
+                  strokeWidth={selected ? 3 : 2}
+                  strokeLinejoin="round"
+                >
+                  {c.name}
+                </text>
+              );
+            })()}
           </g>
         );
       })}

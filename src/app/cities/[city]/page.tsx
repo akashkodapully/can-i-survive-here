@@ -12,6 +12,7 @@ import { simulate } from "@/lib/engine/simulate";
 import type { SimulationInput } from "@/lib/types";
 import { formatLocal, formatMoney } from "@/lib/currency";
 import { CityMark } from "@/components/ui/city-mark";
+import { CityImage } from "@/components/ui/city-image";
 
 export function generateStaticParams() {
   return CITIES.map((c) => ({ city: c.id }));
@@ -81,19 +82,22 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   return (
     <>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-6 pb-16 pt-10">
-        {/* Hero */}
-        <div className="flex flex-wrap items-center gap-5">
-          <CityMark id={city.id} name={city.name} size={76} className="rounded-3xl" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-4xl font-bold tracking-tight">{city.name}</h1>
-              <Badge variant="default">Tier {city.tier}</Badge>
+      <main className="mx-auto max-w-5xl px-6 pb-16 pt-8">
+        {/* Hero banner */}
+        <div className="relative mb-6 overflow-hidden rounded-3xl border border-white/[0.08]">
+          <CityImage cityId={city.id} cityName={city.name} className="h-52 sm:h-64" priority />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-4 p-6">
+            <CityMark id={city.id} name={city.name} size={64} className="rounded-2xl" />
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-4xl font-bold tracking-tight">{city.name}</h1>
+                <Badge variant="default">Tier {city.tier}</Badge>
+              </div>
+              <p className="mt-1 text-muted-foreground">{city.region}, {city.country}</p>
             </div>
-            <p className="mt-1 text-muted-foreground">{city.region}, {city.country}</p>
           </div>
         </div>
-        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{city.blurb}</p>
+        <p className="max-w-2xl text-lg text-muted-foreground">{city.blurb}</p>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Badge variant="primary">Cost index {city.costIndex}</Badge>
