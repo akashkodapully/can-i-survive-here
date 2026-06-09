@@ -15,3 +15,7 @@ next-env.d.ts
 .claude/
 .vscode/
 .idea/
+
+# India boundary extraction artifacts
+_india.geojson
+_outline.txt
